@@ -16,6 +16,19 @@ shared/app.js: UI chung
 shared/bridge.js: adapter native; ?demo=1 chỉ bật mock để duyệt
 shared/demo.js: mô phỏng app/backend trong RAM; KHÔNG dùng cấp quà thật
 
+NGÔN NGỮ & ẢNH QUÀ ĐÃ NHẬN
+App truyền LocalizationManager.currentLanguage qua query ?lang=... của event V2
+và window.terrariumLanguage ở document start. Web ưu tiên ngôn ngữ native,
+sau đó lang/language trên URL, rồi ngôn ngữ trình duyệt. Hiện có bản dịch en/vi;
+ngôn ngữ khác fallback tiếng Anh. Link điều hướng nội bộ giữ lang đã chọn.
+shared/i18n.js quản lý chuỗi tĩnh, template động, locale số và nhãn trợ năng;
+shared/translations/en.js chứa bản dịch tiếng Anh. Tên quà lấy từ resolveAssets
+ở ngôn ngữ hiện tại, ưu tiên hơn tên lưu trong receipt/wallet cũ.
+shared/assets.js gom cả ID trong wallet, pending, round và monthlyRewards,
+kể cả quà không còn trong cấu hình hôm nay. Lỗi ảnh không làm thao tác nhận quà
+đã thành công bị báo thất bại. Icon dùng padding cố định để ảnh không bị co về 0
+trong hàng lịch sử rộng; ảnh native lỗi sẽ thử ảnh cục bộ rồi biểu tượng quà.
+
 AUTH VÀ NGUỒN DỮ LIỆU
 Web không có form login, không nhận mật khẩu/token Firebase dài hạn.
 Native dùng AuthService.shared.currentUser và phiên auth hiện có để gọi backend.

@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import { catalog } from './config.js';
 
 export function el(tag, text, cls) {
@@ -58,8 +59,8 @@ export function resolveItemImage(id, assets = {}, basePrefix = '../') {
   return null;
 }
 
-export function itemDisplayName(id, assets = {}) {
-  return assets[id]?.name || catalog[id]?.name || String(id || 'Quà bí ẩn');
+export function itemDisplayName(id, assets = {}, fallbackName = null) {
+  return tr(assets[id]?.name || catalog[id]?.name || fallbackName || String(id || tr('Quà bí ẩn')));
 }
 
 export function itemLabel(id, assets = {}, quantityOverride = null) {
@@ -88,7 +89,13 @@ export function createItemArt(id, assets = {}, { size = 'md', basePrefix = '../'
     img.alt = itemDisplayName(id, assets);
     img.loading = 'eager';
     img.onerror = () => {
-      wrap.replaceChildren(svgIcon('gift'));
+      const local = catalog[id]?.localImage;
+      const fallback = local ? `${basePrefix}${local}` : null;
+      if (fallback && img.getAttribute('src') !== fallback) {
+        img.src = fallback;
+      } else {
+        wrap.replaceChildren(svgIcon('gift'));
+      }
     };
     wrap.appendChild(img);
   } else {

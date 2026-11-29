@@ -1,13 +1,15 @@
+import { tr, localizeShell, localizedURL } from './i18n.js';
 import { events } from './config.js';
 import { fx } from './fx.js';
 import { el, createItemArt } from './ui.js';
 
+localizeShell();
 fx.init();
 
 const grid = document.querySelector('#events');
 for (const [id, event] of Object.entries(events)) {
   const card = el('a', undefined, `lobby-card theme-${event.theme}`);
-  card.href = `events/${id}.html?demo=1`;
+  card.href = localizedURL(`events/${id}.html?demo=1`);
 
   const top = el('div', undefined, 'lobby-card-top');
   top.append(
@@ -23,7 +25,7 @@ for (const [id, event] of Object.entries(events)) {
   for (const rId of uniqueRewards) {
     preview.appendChild(createItemArt(rId, {}, { size: 'xs', basePrefix: '' }));
   }
-  preview.appendChild(el('span', 'Chơi ngay →', 'lobby-cta'));
+  preview.appendChild(el('span', tr('Chơi ngay →'), 'lobby-cta'));
 
   card.append(top, title, desc, preview);
   grid.appendChild(card);

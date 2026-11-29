@@ -233,13 +233,22 @@ a.button {
   opacity: 0.6;
 }
 
+.icon-btn.is-spinning {
+  animation: iconSpin 0.7s linear infinite;
+}
+
+@keyframes iconSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* Item Artwork & Rarity Auras */
 .item-art {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 11%;
+  padding: 6px;
   overflow: hidden;
   border-radius: 16px;
   background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
@@ -260,11 +269,11 @@ a.button {
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
 }
 
-.item-art--xs { width: 32px; height: 32px; border-radius: 9px; }
-.item-art--sm { width: 44px; height: 44px; border-radius: 12px; }
-.item-art--md { width: 60px; height: 60px; border-radius: 16px; }
-.item-art--lg { width: 78px; height: 78px; border-radius: 20px; }
-.item-art--xl { width: 112px; height: 112px; border-radius: 28px; }
+.item-art--xs { width: 32px; height: 32px; border-radius: 9px; padding: 4px; }
+.item-art--sm { width: 44px; height: 44px; border-radius: 12px; padding: 5px; }
+.item-art--md { width: 60px; height: 60px; border-radius: 16px; padding: 7px; }
+.item-art--lg { width: 78px; height: 78px; border-radius: 20px; padding: 9px; }
+.item-art--xl { width: 112px; height: 112px; border-radius: 28px; padding: 12px; }
 
 .item-art.rarity--legendary {
   background: radial-gradient(circle at 50% 40%, rgba(255, 220, 137, 0.34), rgba(203, 250, 138, 0.1));
@@ -630,6 +639,12 @@ header:not(.game-topbar):not(.topbar) a {
 
 .notice-pending {
   color: var(--gold);
+}
+
+.notice-info {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(173, 229, 196, 0.2);
 }
 
 .game-stage {
@@ -1758,13 +1773,20 @@ header:not(.game-topbar):not(.topbar) a {
 .wallet-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
+  gap: 9px;
+  padding: 5px 12px 5px 6px;
   border-radius: 999px;
   background: rgba(203, 250, 138, 0.12);
   border: 1px solid rgba(203, 250, 138, 0.3);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 800;
+}
+
+.wallet-chip .item-art--sm {
+  width: 40px;
+  height: 40px;
+  padding: 4px;
+  border-radius: 999px;
 }
 
 .wallet-more-btn {
@@ -1793,6 +1815,8 @@ header:not(.game-topbar):not(.topbar) a {
 }
 
 .wallet-history-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 2px;

@@ -1,8 +1,9 @@
+import { tr } from './i18n.js';
 export const MONTHLY_REWARD_SPECS = {
   oxygen: {
     id: 'oxygen',
     rarity: 'common',
-    rarityLabel: 'Thường',
+    rarityLabel: tr('Thường'),
     weight: 38,
     quantities: [250, 300, 350, 400, 450, 500, 600],
     milestoneQuantities: [750, 900, 1000, 1200]
@@ -10,7 +11,7 @@ export const MONTHLY_REWARD_SPECS = {
   fertilizer: {
     id: 'fertilizer',
     rarity: 'uncommon',
-    rarityLabel: 'Ít gặp',
+    rarityLabel: tr('Ít gặp'),
     weight: 24,
     quantities: [2, 3, 4, 5],
     milestoneQuantities: [5, 6, 8]
@@ -18,7 +19,7 @@ export const MONTHLY_REWARD_SPECS = {
   shovel: {
     id: 'shovel',
     rarity: 'rare',
-    rarityLabel: 'Hiếm',
+    rarityLabel: tr('Hiếm'),
     weight: 16,
     quantities: [1, 2, 3],
     milestoneQuantities: [3, 4]
@@ -26,7 +27,7 @@ export const MONTHLY_REWARD_SPECS = {
   gemstone: {
     id: 'gemstone',
     rarity: 'epic',
-    rarityLabel: 'Sử thi',
+    rarityLabel: tr('Sử thi'),
     weight: 14,
     quantities: [5, 8, 10, 12, 15],
     milestoneQuantities: [18, 20, 25]
@@ -34,7 +35,7 @@ export const MONTHLY_REWARD_SPECS = {
   ticket: {
     id: 'ticket',
     rarity: 'legendary',
-    rarityLabel: 'Huyền thoại',
+    rarityLabel: tr('Huyền thoại'),
     weight: 8,
     quantities: [1, 2],
     milestoneQuantities: [2, 3]

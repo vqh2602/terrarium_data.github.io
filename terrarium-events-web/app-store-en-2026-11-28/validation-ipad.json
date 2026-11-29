@@ -1,0 +1,26 @@
+[
+  {
+    "file": "ipad-2048x2732/01-your-peaceful-balcony.png",
+    "width": 2048,
+    "height": 2732,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 6041235
+  },
+  {
+    "file": "ipad-2048x2732/02-decorate-and-grow.png",
+    "width": 2048,
+    "height": 2732,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 5993098
+  },
+  {
+    "file": "ipad-2048x2732/03-beautiful-effects.png",
+    "width": 2048,
+    "height": 2732,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 6143045
+  }
+]

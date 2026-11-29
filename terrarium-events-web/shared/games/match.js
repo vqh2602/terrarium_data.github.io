@@ -1,3 +1,4 @@
+import { tr } from '../i18n.js';
 import { events } from '../config.js';
 import { el, createItemArt, itemDisplayName, itemLabel, svgIcon } from '../ui.js';
 import { fx } from '../fx.js';
@@ -47,11 +48,11 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
     const startOverlay = el('div', undefined, 'match-start-overlay');
     const startCard = el('div', undefined, 'match-start-card');
     startCard.append(
-      el('div', '9 ô lá bí ẩn · Tìm 1 cặp giống nhau', 'match-start-sub'),
+      el('div', tr('9 ô lá bí ẩn · Tìm 1 cặp giống nhau'), 'match-start-sub'),
     );
     const startBtn = el('button', undefined, 'btn btn-arcade');
     startBtn.type = 'button';
-    startBtn.innerHTML = '<span class="btn-shine"></span><span class="btn-label">BẮT ĐẦU LẬT LÁ</span>';
+    startBtn.innerHTML = `<span class="btn-shine"></span><span class="btn-label">${tr('BẮT ĐẦU LẬT LÁ')}</span>`;
     startBtn.onclick = () => onStartRound();
     startCard.appendChild(startBtn);
     startOverlay.appendChild(startCard);
@@ -69,8 +70,12 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
     if (animating || els.startBtn.disabled) return;
     animating = true;
     sfx.tap();
-    const res = await runAction('startRound', {}, '');
-    animating = false;
+    let res = null;
+    try {
+      res = await runAction('startRound', {}, '');
+    } finally {
+      animating = false;
+    }
     if (res?.round) {
       els.cards.forEach(({ card }, idx) => {
         card.classList.remove('is-dealing');
@@ -91,8 +96,12 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
 
     animating = true;
     sfx.flip();
-    const res = await runAction('revealTile', { index, roundId }, '');
-    animating = false;
+    let res = null;
+    try {
+      res = await runAction('revealTile', { index, roundId }, '');
+    } finally {
+      animating = false;
+    }
     if (!res?.round) return;
 
     const r = res.round;
@@ -112,8 +121,8 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
         fx.burstElement(els.cards[aIdx].card, { count: 22, spread: 7 });
         fx.burstElement(els.cards[bIdx].card, { count: 22, spread: 7 });
         fx.celebrate();
-        fx.floatText(els.cards[bIdx].card, 'KHỚP CẶP!', 'gold');
-        const pending = res.pending.find(p => p.eventId === 'match');
+        fx.floatText(els.cards[bIdx].card, tr('KHỚP CẶP!'), 'gold');
+        const pending = res.pending?.find(p => p.eventId === 'match');
         if (pending) {
           setTimeout(() => openClaimModal?.(pending), 480);
         }
@@ -145,29 +154,29 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
       els.startOverlay.classList.toggle('is-hidden', false);
       els.startBtn.disabled = busy || !state.matchAvailable;
       els.startBtn.querySelector('.btn-label').textContent = state.matchAvailable
-        ? 'BẮT ĐẦU LẬT LÁ'
-        : 'ĐÃ HẾT LƯỢT HÔM NAY';
-      els.statusPill.textContent = state.matchAvailable ? '3 cặp thử · 1 lượt/ngày' : 'Hẹn bạn ngày mai';
+        ? tr('BẮT ĐẦU LẬT LÁ')
+        : tr('ĐÃ HẾT LƯỢT HÔM NAY');
+      els.statusPill.textContent = state.matchAvailable ? tr('3 cặp thử · 1 lượt/ngày') : tr('Hẹn bạn ngày mai');
       els.hint.textContent = state.matchAvailable
-        ? 'Nhấn Bắt đầu để trải 9 thẻ lá bí ẩn.'
-        : 'Bạn đã hoàn thành lượt chơi hôm nay.';
+        ? tr('Nhấn Bắt đầu để trải 9 thẻ lá bí ẩn.')
+        : tr('Bạn đã hoàn thành lượt chơi hôm nay.');
     } else {
       els.startOverlay.classList.add('is-hidden');
       if (r.ended) {
         const won = r.open.length === 2 && r.revealed[r.open[0]] && r.revealed[r.open[0]] === r.revealed[r.open[1]];
-        els.statusPill.textContent = won ? 'Tìm thấy cặp quà!' : 'Hết lượt thử';
+        els.statusPill.textContent = won ? tr('Tìm thấy cặp quà!') : tr('Hết lượt thử');
         els.hint.textContent = won
-          ? `Tuyệt vời! Bạn đã ghép được cặp ${itemLabel(r.revealed[r.open[0]], assets, events.match.rewardQuantities?.[r.revealed[r.open[0]]])}.`
-          : 'Đã dùng hết 3 lần thử cặp. Hẹn bạn ngày mai nhé!';
+          ? tr`Tuyệt vời! Bạn đã ghép được cặp ${itemLabel(r.revealed[r.open[0]], assets, events.match.rewardQuantities?.[r.revealed[r.open[0]]])}.`
+          : tr('Đã dùng hết 3 lần thử cặp. Hẹn bạn ngày mai nhé!');
       } else if (r.open.length === 1) {
-        els.statusPill.textContent = `Còn ${r.attempts} cặp thử`;
-        els.hint.textContent = 'Chọn thêm 1 lá khác để ghép cặp giống nhau!';
+        els.statusPill.textContent = tr`Còn ${r.attempts} cặp thử`;
+        els.hint.textContent = tr('Chọn thêm 1 lá khác để ghép cặp giống nhau!');
       } else if (r.open.length === 2) {
-        els.statusPill.textContent = `Còn ${r.attempts} cặp thử`;
-        els.hint.textContent = 'Chưa khớp! Chọn 1 lá mới để thử cặp tiếp theo.';
+        els.statusPill.textContent = tr`Còn ${r.attempts} cặp thử`;
+        els.hint.textContent = tr('Chưa khớp! Chọn 1 lá mới để thử cặp tiếp theo.');
       } else {
-        els.statusPill.textContent = `Còn ${r.attempts} cặp thử`;
-        els.hint.textContent = 'Chạm vào 1 lá bất kỳ để lật mở.';
+        els.statusPill.textContent = tr`Còn ${r.attempts} cặp thử`;
+        els.hint.textContent = tr('Chạm vào 1 lá bất kỳ để lật mở.');
       }
     }
 
@@ -189,7 +198,7 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
       card.disabled = busy || !r || r.ended || open;
       card.setAttribute(
         'aria-label',
-        open ? `Ô ${i + 1}: ${val ? itemLabel(val, assets, events.match.rewardQuantities?.[val]) : 'lá trống'}` : `Lật ô ${i + 1}`
+        open ? tr`Ô ${i + 1}: ${val ? itemLabel(val, assets, events.match.rewardQuantities?.[val]) : tr('lá trống')}` : tr`Lật ô ${i + 1}`
       );
 
       if (open) {
@@ -198,7 +207,7 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
           back.dataset.rendered = key;
           back.replaceChildren(
             createItemArt(val, assets, { size: 'md' }),
-            el('span', val === null ? 'Lá trống' : itemDisplayName(val, assets), 'tile-caption')
+            el('span', val === null ? tr('Lá trống') : itemDisplayName(val, assets), 'tile-caption')
           );
         }
       } else if (back.dataset.rendered && (isNewRound || !r)) {

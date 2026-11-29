@@ -1,0 +1,138 @@
+[
+  {
+    "file": "iphone-6.9/01-peaceful-balcony.png",
+    "width": 1320,
+    "height": 2868,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4506224
+  },
+  {
+    "file": "iphone-6.9/02-unwind-with-plants.png",
+    "width": 1320,
+    "height": 2868,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4665155
+  },
+  {
+    "file": "iphone-6.9/03-decorate-your-world.png",
+    "width": 1320,
+    "height": 2868,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4445499
+  },
+  {
+    "file": "iphone-6.9/04-beautiful-effects.png",
+    "width": 1320,
+    "height": 2868,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4486193
+  },
+  {
+    "file": "iphone-6.9/05-soothing-sounds.png",
+    "width": 1320,
+    "height": 2868,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4562530
+  },
+  {
+    "file": "iphone-6.9/06-sleep-and-steps.png",
+    "width": 1320,
+    "height": 2868,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4372811
+  },
+  {
+    "file": "iphone-6.9/07-friends-around-world.png",
+    "width": 1320,
+    "height": 2868,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4555471
+  },
+  {
+    "file": "iphone-6.5/01-peaceful-balcony.png",
+    "width": 1242,
+    "height": 2688,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4096179
+  },
+  {
+    "file": "iphone-6.5/02-unwind-with-plants.png",
+    "width": 1242,
+    "height": 2688,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4237898
+  },
+  {
+    "file": "iphone-6.5/03-decorate-your-world.png",
+    "width": 1242,
+    "height": 2688,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4044732
+  },
+  {
+    "file": "iphone-6.5/04-beautiful-effects.png",
+    "width": 1242,
+    "height": 2688,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4081650
+  },
+  {
+    "file": "iphone-6.5/05-soothing-sounds.png",
+    "width": 1242,
+    "height": 2688,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4142263
+  },
+  {
+    "file": "iphone-6.5/06-sleep-and-steps.png",
+    "width": 1242,
+    "height": 2688,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 3979419
+  },
+  {
+    "file": "iphone-6.5/07-friends-around-world.png",
+    "width": 1242,
+    "height": 2688,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4143705
+  },
+  {
+    "file": "banners/terrarium-idle-1200x630.png",
+    "width": 1200,
+    "height": 630,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 1287278
+  },
+  {
+    "file": "banners/terrarium-idle-1920x1080.png",
+    "width": 1920,
+    "height": 1080,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 3332138
+  },
+  {
+    "file": "banners/terrarium-idle-2560x1440.png",
+    "width": 2560,
+    "height": 1440,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 5246023
+  }
+]

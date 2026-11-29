@@ -1,3 +1,4 @@
+import { tr } from '../i18n.js';
 import { events } from '../config.js';
 import { el, createItemArt, itemLabel } from '../ui.js';
 import { fx } from '../fx.js';
@@ -83,26 +84,26 @@ export function createSlotGame({ root, runAction, getAssets, openClaimModal }) {
     // Side mechanical lever
     const lever = el('button', undefined, 'slot-lever');
     lever.type = 'button';
-    lever.setAttribute('aria-label', 'Kéo cần quay');
+    lever.setAttribute('aria-label', tr('Kéo cần quay'));
     lever.innerHTML = '<span class="lever-shaft"></span><span class="lever-knob"></span>';
     lever.onclick = () => triggerSpin();
 
     drumFrame.append(reelsRow, payline, lever);
 
     // Result banner inside machine
-    const banner = el('div', 'Nhấn QUAY để thử vận may hôm nay!', 'slot-banner');
+    const banner = el('div', tr('Nhấn QUAY để thử vận may hôm nay!'), 'slot-banner');
 
     // Main Spin CTA
     const spinBtn = el('button', undefined, 'btn btn-arcade slot-spin-btn');
     spinBtn.type = 'button';
-    spinBtn.innerHTML = '<span class="btn-shine"></span><span class="btn-label">QUAY MAY MẮN</span>';
+    spinBtn.innerHTML = `<span class="btn-shine"></span><span class="btn-label">${tr('QUAY MAY MẮN')}</span>`;
     spinBtn.onclick = () => triggerSpin();
 
     machine.append(marquee, drumFrame, banner, spinBtn);
 
     // Payout legend strip
     const legend = el('div', undefined, 'slot-legend');
-    legend.appendChild(el('span', 'Phần thưởng khi trùng 3 ô:', 'legend-title'));
+    legend.appendChild(el('span', tr('Phần thưởng khi trùng 3 ô:'), 'legend-title'));
     const legendList = el('div', undefined, 'legend-items');
     for (const id of events.slot.rewardIds) {
       const chip = el('div', undefined, 'legend-chip');
@@ -152,16 +153,16 @@ export function createSlotGame({ root, runAction, getAssets, openClaimModal }) {
     els.pips.forEach((pip, i) => {
       pip.classList.toggle('is-active', i < spins);
     });
-    els.turnsText.textContent = spins > 0 ? `Còn ${spins}/3 lượt` : 'Hết lượt hôm nay';
+    els.turnsText.textContent = spins > 0 ? tr`Còn ${spins}/3 lượt` : tr('Hết lượt hôm nay');
 
     const disabled = spinning || busy || spins <= 0;
     els.spinBtn.disabled = disabled;
     els.lever.disabled = disabled;
     els.spinBtn.querySelector('.btn-label').textContent = spinning
-      ? 'ĐANG QUAY…'
+      ? tr('ĐANG QUAY…')
       : spins > 0
-        ? 'QUAY MAY MẮN'
-        : 'ĐÃ HẾT LƯỢT';
+        ? tr('QUAY MAY MẮN')
+        : tr('ĐÃ HẾT LƯỢT');
 
     if (!spinning) {
       const h = cellHeight();
@@ -178,13 +179,13 @@ export function createSlotGame({ root, runAction, getAssets, openClaimModal }) {
       const won = Boolean(state.lastSpin?.rewardId);
       els.machine.classList.toggle('is-jackpot', won);
       if (!state.lastSpin) {
-        els.banner.textContent = spins > 0 ? 'Chạm nút hoặc kéo cần để quay!' : 'Hẹn bạn quay lại vào ngày mai!';
+        els.banner.textContent = spins > 0 ? tr('Chạm nút hoặc kéo cần để quay!') : tr('Hẹn bạn quay lại vào ngày mai!');
         els.banner.className = 'slot-banner';
       } else if (won) {
-        els.banner.textContent = `Trúng lớn! ${itemLabel(state.lastSpin.rewardId, assets, events.slot.rewardQuantities?.[state.lastSpin.rewardId])}`;
+        els.banner.textContent = tr`Trúng lớn! ${itemLabel(state.lastSpin.rewardId, assets, events.slot.rewardQuantities?.[state.lastSpin.rewardId])}`;
         els.banner.className = 'slot-banner is-win';
       } else {
-        els.banner.textContent = spins > 0 ? 'Suýt trúng rồi! Thử lại lượt tiếp nhé' : 'Chưa trúng lần này. Hẹn bạn ngày mai!';
+        els.banner.textContent = spins > 0 ? tr('Suýt trúng rồi! Thử lại lượt tiếp nhé') : tr('Chưa trúng lần này. Hẹn bạn ngày mai!');
         els.banner.className = 'slot-banner is-miss';
       }
     }
@@ -195,12 +196,12 @@ export function createSlotGame({ root, runAction, getAssets, openClaimModal }) {
     spinning = true;
     els.spinBtn.disabled = true;
     els.lever.disabled = true;
-    els.spinBtn.querySelector('.btn-label').textContent = 'ĐANG QUAY…';
+    els.spinBtn.querySelector('.btn-label').textContent = tr('ĐANG QUAY…');
     els.machine.classList.remove('is-jackpot');
     els.machine.classList.add('is-spinning');
     els.lever.classList.add('is-pulled');
     setTimeout(() => els.lever.classList.remove('is-pulled'), 380);
-    els.banner.textContent = 'Các cuộn đang quay…';
+    els.banner.textContent = tr('Các cuộn đang quay…');
     els.banner.className = 'slot-banner';
 
     sfx.spinStart();
@@ -313,7 +314,7 @@ export function createSlotGame({ root, runAction, getAssets, openClaimModal }) {
             setTimeout(() => {
               if (i === 1 && isNearMiss) {
                 els.viewports[2].classList.add('is-suspense');
-                els.banner.textContent = 'Gần trúng rồi… chờ ô cuối!';
+                els.banner.textContent = tr('Gần trúng rồi… chờ ô cuối!');
               }
               const rs = reelState[i];
               rs.symbol = sym;
@@ -335,7 +336,7 @@ export function createSlotGame({ root, runAction, getAssets, openClaimModal }) {
     if (resultState.lastSpin.rewardId) {
       sfx.win();
       fx.celebrate();
-      fx.floatText(els.machine, 'TRÚNG LỚN 777!', 'gold');
+      fx.floatText(els.machine, tr('TRÚNG LỚN 777!'), 'gold');
       const pending = resultState.pending.find(p => p.eventId === 'slot');
       if (pending) {
         setTimeout(() => openClaimModal?.(pending), 420);

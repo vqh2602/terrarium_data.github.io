@@ -1,0 +1,18 @@
+[
+  {
+    "file": "banners/terrarium-idle-3840x1646.png",
+    "width": 3840,
+    "height": 1646,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 8051338
+  },
+  {
+    "file": "search-result/terrarium-idle-search-result-1920x1280.png",
+    "width": 1920,
+    "height": 1280,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 3810119
+  }
+]

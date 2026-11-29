@@ -3,6 +3,6 @@
   "type": "module",
   "scripts": {
     "start": "node serve.js",
-    "test": "node --test shared/demo.test.js"
+    "test": "node --test shared/*.test.js"
   }
 }

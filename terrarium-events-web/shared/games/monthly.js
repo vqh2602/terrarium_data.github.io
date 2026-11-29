@@ -1,3 +1,4 @@
+import { tr, locale } from '../i18n.js';
 import { MONTHLY_MILESTONE_DAYS, MONTHLY_REWARD_SPECS } from '../monthlyRewards.js';
 import { call, isDemo } from '../bridge.js';
 import { el, createItemArt, itemDisplayName, resolveItemImage, showModal, closeModals } from '../ui.js';
@@ -5,17 +6,17 @@ import { fx } from '../fx.js';
 import { sfx } from '../sfx.js';
 
 const RARITY_LABELS = {
-  common: 'Thường',
-  uncommon: 'Ít gặp',
-  rare: 'Hiếm',
-  epic: 'Sử thi',
-  legendary: 'Huyền thoại'
+  common: tr('Thường'),
+  uncommon: tr('Ít gặp'),
+  rare: tr('Hiếm'),
+  epic: tr('Sử thi'),
+  legendary: tr('Huyền thoại')
 };
 
 function formatMonthTitle(monthKey) {
-  if (!monthKey || !monthKey.includes('-')) return 'Tháng này';
+  if (!monthKey || !monthKey.includes('-')) return tr('Tháng này');
   const [y, m] = monthKey.split('-');
-  return `Tháng ${Number(m)}/${y}`;
+  return tr`Tháng ${Number(m)}/${y}`;
 }
 
 export function createMonthlyGame({ root, runAction, getAssets, getWalletEl }) {
@@ -52,12 +53,12 @@ export function createMonthlyGame({ root, runAction, getAssets, getWalletEl }) {
 
     const cta = el('button', undefined, 'btn btn-arcade daily-cta');
     cta.type = 'button';
-    cta.innerHTML = '<span class="btn-shine"></span><span class="btn-label">ĐIỂM DANH THÁNG</span>';
+    cta.innerHTML = `<span class="btn-shine"></span><span class="btn-label">${tr('ĐIỂM DANH THÁNG')}</span>`;
     cta.onclick = () => triggerCheckIn(null);
 
     const tzNote = el(
       'p',
-      'Mỗi tháng làm mới ngẫu nhiên 30 phần thưởng theo độ quý hiếm (Asia/Ho_Chi_Minh). Thành viên VIP tự động nhận ×2 số lượng mỗi ngày.',
+      tr('Mỗi tháng làm mới ngẫu nhiên 30 phần thưởng theo độ quý hiếm (Asia/Ho_Chi_Minh). Thành viên VIP tự động nhận ×2 số lượng mỗi ngày.'),
       'daily-note'
     );
 
@@ -79,26 +80,26 @@ export function createMonthlyGame({ root, runAction, getAssets, getWalletEl }) {
     }
     const body = el('div', undefined, 'rules-modal-body');
     body.append(
-      el('p', 'Nâng cấp gói Terrarium VIP (Tháng / Năm) để nhận trọn bộ đặc quyền:', 'rules-lead'),
-      el('p', '• Nhân đôi (×2) toàn bộ 30 phần thưởng điểm danh tháng.\n• Mở khóa ngay tất cả Âm nhạc & SFX thiên nhiên không cần trồng cây.\n• Mở khóa toàn bộ Phong cảnh & Hiệu ứng rơi.\n• Tăng +50% Oxygen mỗi lần chăm cây + gói quà chào mừng.', 'rules-detail')
+      el('p', tr('Nâng cấp gói Terrarium VIP (Tháng / Năm) để nhận trọn bộ đặc quyền:'), 'rules-lead'),
+      el('p', tr('• Nhân đôi (×2) toàn bộ 30 phần thưởng điểm danh tháng.\n• Mở khóa ngay tất cả Âm nhạc & SFX thiên nhiên không cần trồng cây.\n• Mở khóa toàn bộ Phong cảnh & Hiệu ứng rơi.\n• Tăng +50% Oxygen mỗi lần chăm cây + gói quà chào mừng.'), 'rules-detail')
     );
     showModal({
-      title: 'Đặc quyền Terrarium VIP',
+      title: tr('Đặc quyền Terrarium VIP'),
       badge: 'VIP CLUB',
       bodyNode: body,
       actions: [
         ...(isDemo
           ? [{
-              label: currentState?.isVIP ? 'Tắt VIP (Mô phỏng)' : 'Bật thử VIP ×2 (Mô phỏng)',
+              label: currentState?.isVIP ? tr('Tắt VIP (Mô phỏng)') : tr('Bật thử VIP ×2 (Mô phỏng)'),
               cls: 'btn btn-arcade',
               onClick: async () => {
                 sfx.tap();
                 closeModals();
-                await runAction('toggleDemoVIP', {}, currentState?.isVIP ? 'Đã tắt mô phỏng VIP.' : 'Đã bật mô phỏng VIP ×2!');
+                await runAction('toggleDemoVIP', {}, currentState?.isVIP ? tr('Đã tắt mô phỏng VIP.') : tr('Đã bật mô phỏng VIP ×2!'));
               }
             }]
           : []),
-        { label: 'Đóng', cls: 'btn btn-ghost', onClick: () => { sfx.tap(); closeModals(); } }
+        { label: tr('Đóng'), cls: 'btn btn-ghost', onClick: () => { sfx.tap(); closeModals(); } }
       ]
     });
   }
@@ -111,7 +112,7 @@ export function createMonthlyGame({ root, runAction, getAssets, getWalletEl }) {
 
     sfx.tap();
     const reward = (currentState.monthlyRewards || [])[day];
-    const res = await runAction('monthlyCheckIn', {}, 'Điểm danh 30 ngày thành công!');
+    const res = await runAction('monthlyCheckIn', {}, tr('Điểm danh 30 ngày thành công!'));
     if (res) {
       const cardObj = els.cards[day];
       sfx.stamp();
@@ -121,7 +122,7 @@ export function createMonthlyGame({ root, runAction, getAssets, getWalletEl }) {
         cardObj.stamp.classList.add('is-stamping');
         const isMilestone = MONTHLY_MILESTONE_DAYS.has(day + 1);
         fx.burstElement(cardObj.card, { count: isMilestone ? 42 : 24, spread: 8 });
-        fx.floatText(cardObj.card, `NGÀY ${day + 1} ✓`, 'gold');
+        fx.floatText(cardObj.card, tr`NGÀY ${day + 1} ✓`, 'gold');
         const imgSrc = resolveItemImage(reward?.rewardId, getAssets?.());
         fx.flyToWallet(cardObj.artWrap, getWalletEl?.(), imgSrc);
       }
@@ -159,24 +160,24 @@ export function createMonthlyGame({ root, runAction, getAssets, getWalletEl }) {
 
       const top = el('div', undefined, 'day-card-top');
       top.append(
-        el('span', isGrand ? 'Ngày 30 · Đại lễ' : `Ngày ${dayNum}`, 'day-label'),
-        el('span', done ? 'Xong' : today ? 'HÔM NAY' : (RARITY_LABELS[rarity] || 'Quà'), 'day-tag')
+        el('span', isGrand ? tr('Ngày 30 · Đại lễ') : tr`Ngày ${dayNum}`, 'day-label'),
+        el('span', done ? tr('Xong') : today ? tr('HÔM NAY') : (RARITY_LABELS[rarity] || tr('Quà')), 'day-tag')
       );
 
       const artWrap = el('div', undefined, 'day-art');
       artWrap.appendChild(createItemArt(item.rewardId, assets, { size: isGrand ? 'lg' : 'sm' }));
 
       const infoWrap = el('div', undefined, 'monthly-card-info');
-      const nameEl = el('div', `${itemDisplayName(item.rewardId, assets)} × ${effectiveQty.toLocaleString('vi-VN')}`, 'day-reward');
+      const nameEl = el('div', `${itemDisplayName(item.rewardId, assets)} × ${effectiveQty.toLocaleString(locale)}`, 'day-reward');
       infoWrap.appendChild(nameEl);
 
       if (isVIP) {
-        infoWrap.appendChild(el('span', `VIP ×2 (gốc ${baseQty.toLocaleString('vi-VN')})`, 'monthly-vip-tag'));
+        infoWrap.appendChild(el('span', tr`VIP ×2 (gốc ${baseQty.toLocaleString(locale)})`, 'monthly-vip-tag'));
       } else if (isMilestone) {
-        infoWrap.appendChild(el('span', 'Mốc đặc biệt', 'monthly-milestone-tag'));
+        infoWrap.appendChild(el('span', tr('Mốc đặc biệt'), 'monthly-milestone-tag'));
       }
 
-      const stamp = el('div', 'ĐÃ NHẬN ✓', 'day-stamp');
+      const stamp = el('div', tr('ĐÃ NHẬN ✓'), 'day-stamp');
 
       card.append(top, artWrap, infoWrap, stamp);
       els.grid.appendChild(card);
@@ -194,24 +195,24 @@ export function createMonthlyGame({ root, runAction, getAssets, getWalletEl }) {
     const isVIP = Boolean(state.isVIP);
     const monthKey = state.monthlyMonthKey || '';
 
-    els.monthPill.textContent = `${formatMonthTitle(monthKey)} · 30 ngày ngẫu nhiên`;
+    els.monthPill.textContent = tr`${formatMonthTitle(monthKey)} · 30 ngày ngẫu nhiên`;
     els.progressPill.textContent = day >= 30
-      ? 'Hoàn thành 30/30 ngày!'
+      ? tr('Hoàn thành 30/30 ngày!')
       : checkedToday
-        ? `Đã nhận ${day}/30`
-        : `Hôm nay: Ngày ${day + 1}/30`;
+        ? tr`Đã nhận ${day}/30`
+        : tr`Hôm nay: Ngày ${day + 1}/30`;
 
     els.vipBanner.replaceChildren();
     els.vipBanner.classList.toggle('is-active', isVIP);
     if (isVIP) {
       els.vipBanner.append(
-        el('span', '👑 TERRARIUM VIP · ĐANG NHÂN ĐÔI (×2) QUÀ ĐIỂM DANH', 'vip-banner-title'),
-        el('span', 'Toàn bộ âm nhạc & hiệu ứng đã mở khóa', 'vip-banner-sub')
+        el('span', tr('👑 TERRARIUM VIP · ĐANG NHÂN ĐÔI (×2) QUÀ ĐIỂM DANH'), 'vip-banner-title'),
+        el('span', tr('Toàn bộ âm nhạc & hiệu ứng đã mở khóa'), 'vip-banner-sub')
       );
     } else {
       els.vipBanner.append(
-        el('span', '👑 Nâng cấp VIP để nhận ×2 toàn bộ quà tháng này', 'vip-banner-title'),
-        el('span', isDemo ? 'Chạm để xem đặc quyền & thử VIP ×2 →' : 'Mở khóa thêm toàn bộ âm thanh & hiệu ứng →', 'vip-banner-sub')
+        el('span', tr('👑 Nâng cấp VIP để nhận ×2 toàn bộ quà tháng này'), 'vip-banner-title'),
+        el('span', isDemo ? tr('Chạm để xem đặc quyền & thử VIP ×2 →') : tr('Mở khóa thêm toàn bộ âm thanh & hiệu ứng →'), 'vip-banner-sub')
       );
     }
 
@@ -220,10 +221,10 @@ export function createMonthlyGame({ root, runAction, getAssets, getWalletEl }) {
     const canClaim = !checkedToday && day < 30;
     els.cta.disabled = busy || !canClaim;
     els.cta.querySelector('.btn-label').textContent = day >= 30
-      ? 'HOÀN THÀNH THÁNG 30/30 NGÀY ✓'
+      ? tr('HOÀN THÀNH THÁNG 30/30 NGÀY ✓')
       : checkedToday
-        ? `ĐÃ ĐIỂM DANH NGÀY ${day}/30 · HẸN NGÀY MAI ✓`
-        : `ĐIỂM DANH NGÀY ${day + 1}/30${isVIP ? ' (VIP ×2)' : ''}`;
+        ? tr`ĐÃ ĐIỂM DANH NGÀY ${day}/30 · HẸN NGÀY MAI ✓`
+        : tr`ĐIỂM DANH NGÀY ${day + 1}/30${isVIP ? ' (VIP ×2)' : ''}`;
   }
 
   return { update, isAnimating: () => false };

@@ -1,3 +1,4 @@
+import { tr, locale } from '../i18n.js';
 import { events } from '../config.js';
 import { el, createItemArt, itemLabel, resolveItemImage } from '../ui.js';
 import { fx } from '../fx.js';
@@ -28,17 +29,17 @@ export function createOxygenGame({ root, runAction, getAssets, getWalletEl }) {
         </div>
         <div class="bio-shine" aria-hidden="true"></div>
         <div class="bio-readout">
-          <span class="bio-o2-tag">O₂ TÍCH LUỸ</span>
+          <span class="bio-o2-tag">${tr('O₂ TÍCH LUỸ')}</span>
           <strong class="bio-counter">0</strong>
-          <span class="bio-max">/ ${events.oxygen.milestones.at(-1).toLocaleString('vi-VN')}</span>
+          <span class="bio-max">/ ${events.oxygen.milestones.at(-1).toLocaleString(locale)}</span>
         </div>
       </div>
     `;
 
     const meta = el('div', undefined, 'bio-meta');
     meta.append(
-      el('div', 'Hơi thở khu vườn', 'bio-meta-title'),
-      el('p', 'Tổng O₂ kiếm được từ việc chăm cây trong sự kiện. Tiêu O₂ không làm giảm tiến độ!', 'bio-meta-desc')
+      el('div', tr('Hơi thở khu vườn'), 'bio-meta-title'),
+      el('p', tr('Tổng O₂ kiếm được từ việc chăm cây trong sự kiện. Tiêu O₂ không làm giảm tiến độ!'), 'bio-meta-desc')
     );
     const barWrap = el('div', undefined, 'energy-bar');
     const barFill = el('div', undefined, 'energy-bar-fill');
@@ -56,7 +57,7 @@ export function createOxygenGame({ root, runAction, getAssets, getWalletEl }) {
       const node = el('div', `${i + 1}`, 'milestone-node');
       const artHolder = el('div', undefined, 'milestone-art');
       const info = el('div', undefined, 'milestone-info');
-      const title = el('div', `${milestone.toLocaleString('vi-VN')} O₂`, 'milestone-target');
+      const title = el('div', `${milestone.toLocaleString(locale)} O₂`, 'milestone-target');
       const rewardName = el('div', '', 'milestone-reward');
       const sub = el('div', '', 'milestone-sub');
       const miniBar = el('div', undefined, 'mini-meter');
@@ -69,11 +70,11 @@ export function createOxygenGame({ root, runAction, getAssets, getWalletEl }) {
       actionBtn.onclick = async () => {
         if (actionBtn.disabled) return;
         sfx.tap();
-        const res = await runAction('claimReward', { milestone }, 'Đã nhận quà mốc Oxygen!');
+        const res = await runAction('claimReward', { milestone }, tr('Đã nhận quà mốc Oxygen!'));
         if (res) {
           sfx.claim();
           fx.burstElement(card, { count: 28, spread: 7.5, colors: ['#67e8c2', '#cbfa8a', '#ffdc89'] });
-          fx.floatText(actionBtn, 'ĐÃ NHẬN!', 'mint');
+          fx.floatText(actionBtn, tr('ĐÃ NHẬN!'), 'mint');
           const imgSrc = resolveItemImage(rewardId, getAssets?.());
           fx.flyToWallet(artHolder, getWalletEl?.(), imgSrc);
         }
@@ -100,7 +101,7 @@ export function createOxygenGame({ root, runAction, getAssets, getWalletEl }) {
     const start = displayedVal;
     const diff = target - start;
     if (diff === 0) {
-      els.counter.textContent = target.toLocaleString('vi-VN');
+      els.counter.textContent = target.toLocaleString(locale);
       return;
     }
     const t0 = performance.now();
@@ -110,7 +111,7 @@ export function createOxygenGame({ root, runAction, getAssets, getWalletEl }) {
       const ease = 1 - Math.pow(1 - p, 3);
       const cur = Math.round(start + diff * ease);
       displayedVal = cur;
-      els.counter.textContent = cur.toLocaleString('vi-VN');
+      els.counter.textContent = cur.toLocaleString(locale);
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -126,7 +127,7 @@ export function createOxygenGame({ root, runAction, getAssets, getWalletEl }) {
     animateCounter(progress);
     els.liquid.style.height = `${Math.max(8, Math.min(96, pct))}%`;
     els.barFill.style.width = `${pct}%`;
-    els.barPercent.textContent = `${progress.toLocaleString('vi-VN')} / ${maxVal.toLocaleString('vi-VN')} O₂ (${pct}%)`;
+    els.barPercent.textContent = `${progress.toLocaleString(locale)} / ${maxVal.toLocaleString(locale)} O₂ (${pct}%)`;
 
     for (const item of els.cards) {
       const claimed = state.claims.includes(`oxygen-${item.milestone}`);
@@ -142,20 +143,20 @@ export function createOxygenGame({ root, runAction, getAssets, getWalletEl }) {
       item.rewardName.textContent = itemLabel(item.rewardId, assets, events.oxygen.rewardQuantities?.[item.rewardId]);
 
       if (claimed) {
-        item.sub.textContent = 'Đã lưu vào kho của bạn';
+        item.sub.textContent = tr('Đã lưu vào kho của bạn');
         item.miniBar.style.display = 'none';
-        item.actionBtn.textContent = 'Đã nhận';
+        item.actionBtn.textContent = tr('Đã nhận');
         item.actionBtn.className = 'btn btn-claimed milestone-btn';
         item.actionBtn.disabled = true;
       } else if (ready) {
-        item.sub.textContent = 'Đủ điều kiện mở khóa!';
+        item.sub.textContent = tr('Đủ điều kiện mở khóa!');
         item.miniBar.style.display = 'none';
-        item.actionBtn.textContent = 'Nhận quà';
+        item.actionBtn.textContent = tr('Nhận quà');
         item.actionBtn.className = 'btn btn-arcade milestone-btn';
         item.actionBtn.disabled = busy;
       } else {
         const left = item.milestone - progress;
-        item.sub.textContent = `Còn thiếu ${left.toLocaleString('vi-VN')} O₂`;
+        item.sub.textContent = tr`Còn thiếu ${left.toLocaleString(locale)} O₂`;
         item.miniBar.style.display = 'block';
         item.miniFill.style.width = `${ratio}%`;
         item.actionBtn.textContent = `${ratio}%`;

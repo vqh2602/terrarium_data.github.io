@@ -1,3 +1,4 @@
+import { tr } from '../i18n.js';
 import { events } from '../config.js';
 import { el, createItemArt, itemLabel, resolveItemImage } from '../ui.js';
 import { fx } from '../fx.js';
@@ -30,13 +31,13 @@ export function createDailyGame({ root, runAction, getAssets, getWalletEl }) {
 
       const top = el('div', undefined, 'day-card-top');
       top.append(
-        el('span', isGrand ? 'Ngày 7 · Đặc biệt' : `Ngày ${i + 1}`, 'day-label'),
+        el('span', isGrand ? tr('Ngày 7 · Đặc biệt') : tr`Ngày ${i + 1}`, 'day-label'),
         el('span', '', 'day-tag')
       );
 
       const artWrap = el('div', undefined, 'day-art');
       const nameEl = el('div', '', 'day-reward');
-      const stamp = el('div', 'ĐÃ NHẬN ✓', 'day-stamp');
+      const stamp = el('div', tr('ĐÃ NHẬN ✓'), 'day-stamp');
 
       card.append(top, artWrap, nameEl, stamp);
       card.onclick = () => triggerCheckIn(i);
@@ -47,10 +48,10 @@ export function createDailyGame({ root, runAction, getAssets, getWalletEl }) {
 
     const cta = el('button', undefined, 'btn btn-arcade daily-cta');
     cta.type = 'button';
-    cta.innerHTML = '<span class="btn-shine"></span><span class="btn-label">ĐIỂM DANH NHẬN QUÀ</span>';
+    cta.innerHTML = `<span class="btn-shine"></span><span class="btn-label">${tr('ĐIỂM DANH NHẬN QUÀ')}</span>`;
     cta.onclick = () => triggerCheckIn(null);
 
-    const tzNote = el('p', 'Ngày mới tính theo 00:00 (Asia/Ho_Chi_Minh). Bỏ ngày không mất tiến độ.', 'daily-note');
+    const tzNote = el('p', tr('Ngày mới tính theo 00:00 (Asia/Ho_Chi_Minh). Bỏ ngày không mất tiến độ.'), 'daily-note');
 
     wrap.append(hud, grid, cta, tzNote);
     root.appendChild(wrap);
@@ -68,7 +69,7 @@ export function createDailyGame({ root, runAction, getAssets, getWalletEl }) {
     sfx.tap();
     const dayBefore = currentDay;
     const rewardId = events.daily.rewardIds[dayBefore];
-    const res = await runAction('checkIn', {}, 'Điểm danh thành công!');
+    const res = await runAction('checkIn', {}, tr('Điểm danh thành công!'));
 
     if (res) {
       const cardObj = els.cards[dayBefore];
@@ -78,7 +79,7 @@ export function createDailyGame({ root, runAction, getAssets, getWalletEl }) {
         void cardObj.stamp.offsetWidth;
         cardObj.stamp.classList.add('is-stamping');
         fx.burstElement(cardObj.card, { count: dayBefore === 6 ? 40 : 24, spread: 8 });
-        fx.floatText(cardObj.card, `NGÀY ${dayBefore + 1} ✓`, 'gold');
+        fx.floatText(cardObj.card, tr`NGÀY ${dayBefore + 1} ✓`, 'gold');
         const imgSrc = resolveItemImage(rewardId, getAssets?.());
         fx.flyToWallet(cardObj.artWrap, getWalletEl?.(), imgSrc);
       }
@@ -103,10 +104,10 @@ export function createDailyGame({ root, runAction, getAssets, getWalletEl }) {
     });
 
     els.hudPill.textContent = day >= 7
-      ? 'Hoàn thành 7/7 ngày!'
+      ? tr('Hoàn thành 7/7 ngày!')
       : checkedToday
-        ? `Đã nhận ${day}/7 ngày`
-        : `Sẵn sàng Ngày ${day + 1}/7`;
+        ? tr`Đã nhận ${day}/7 ngày`
+        : tr`Sẵn sàng Ngày ${day + 1}/7`;
 
     els.cards.forEach(item => {
       const i = item.index;
@@ -119,7 +120,7 @@ export function createDailyGame({ root, runAction, getAssets, getWalletEl }) {
       item.card.classList.toggle('is-upcoming', upcoming);
       item.card.disabled = busy || !today;
 
-      item.tag.textContent = done ? 'Xong' : today ? 'HÔM NAY' : 'Sắp tới';
+      item.tag.textContent = done ? tr('Xong') : today ? tr('HÔM NAY') : tr('Sắp tới');
       item.artWrap.replaceChildren(createItemArt(item.rewardId, assets, { size: i === 6 ? 'lg' : 'md' }));
       item.nameEl.textContent = itemLabel(item.rewardId, assets, events.daily.rewardQuantities?.[item.rewardId]);
     });
@@ -127,10 +128,10 @@ export function createDailyGame({ root, runAction, getAssets, getWalletEl }) {
     const canClaim = !checkedToday && day < 7;
     els.cta.disabled = busy || !canClaim;
     els.cta.querySelector('.btn-label').textContent = day >= 7
-      ? 'HOÀN THÀNH CHUỖI 7 NGÀY ✓'
+      ? tr('HOÀN THÀNH CHUỖI 7 NGÀY ✓')
       : checkedToday
-        ? 'HẸN BẠN NGÀY MAI ✓'
-        : `ĐIỂM DANH NGÀY ${day + 1}`;
+        ? tr('HẸN BẠN NGÀY MAI ✓')
+        : tr`ĐIỂM DANH NGÀY ${day + 1}`;
   }
 
   return { update, isAnimating: () => false };

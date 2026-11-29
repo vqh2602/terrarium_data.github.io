@@ -1,0 +1,24 @@
+{
+  "tool": "Built-in image_gen",
+  "created": "2026-11-29",
+  "assets": [
+    {
+      "key": "banner-3840x1646",
+      "folder": "banners",
+      "filename": "terrarium-idle-3840x1646.png",
+      "width": 3840,
+      "height": 1646,
+      "prompt": "Use case: ads-marketing. Adapt the supplied Terrarium Idle campaign banner into a NEW extra-wide banner. Output outer canvas aspect ratio EXACTLY 3840:1646 (1920 wide by 823 tall, about 2.333:1). Compose specifically for this extra-wide landscape ratio; do not stretch the source or crop off any lettering or phone corners. Image 1 is the campaign style and brand reference, image 2 is the app screenshot to show inside the upright phone. Keep the reference's elegant warm ivory paper texture, hand-painted watercolor botanical balcony with terracotta pots, white flowers, soft hills and golden afternoon light, clean forest-green bold rounded sans-serif lettering. All written copy in the open left 60%: large title exactly \"Terrarium Idle\", second line exactly \"Your little green escape.\", smaller third line exactly \"Grow. Decorate. Unwind.\" Keep wide clear margins and excellent readability at small preview size. Place a complete upright phone in right 25%, front-facing with realistic slim charcoal bezel, all corners visible and 8% top/bottom clearance. Use screenshot 2 for the phone screen, preserve all 9 potted plants and wood shelf arrangement. Keep correct phone proportions. Background greenery gently frames edges, mountain horizon and railing lower third, subtle shadow grounds phone. No new text, no buttons, no App Store badge, no watermarks, no awards. Exact wide canvas ratio 2.333:1.",
+      "generatedPath": "/Users/vuongquanghuy/.codex/generated_images/01a22258-f79e-7043-b119-c97418c27d88/exec-dc9e0d81-bc60-4ce0-9887-e3434b6e887b.png"
+    },
+    {
+      "key": "search-result-1920x1280",
+      "folder": "search-result",
+      "filename": "terrarium-idle-search-result-1920x1280.png",
+      "width": 1920,
+      "height": 1280,
+      "prompt": "Use case: ads-marketing. Create one polished SEARCH RESULT promotional artwork for the mobile app TERRARIUM IDLE, a companion to the supplied campaign banner. Output outer landscape canvas ratio EXACTLY 3:2, ideally 1920x1280 pixels or 1536x1024. Image 1 is the established campaign banner: preserve its brand, warm ivory watercolor-paper texture, hand-painted botanical balcony, terracotta pots, white flowers, distant mountains, calm golden light and elegant deep forest-green rounded sans-serif typography. Image 2 is the actual app screenshot to display in the upright phone. Recompose thoughtfully for 3:2 landscape, no stretching or clipping. Left 55% is spacious ivory negative space with big readable text: brand title exactly \"Terrarium Idle\", headline below exactly \"Your little green escape.\", and smaller supporting text exactly \"Grow. Decorate. Unwind.\" The headline may wrap naturally into two lines. Right 33% shows a complete upright charcoal-framed phone, front-facing, all corners visible, 8% top/bottom margin. Preserve its correct tall phone proportions; faithfully show the original nine plants on wood shelves from screenshot 2, crisp flat game art inside the screen. Phone large enough for small search thumbnails. Foreground greenery gently frames the lower corners, balcony railing and watercolor distant green hills ground the composition. No extra copy, no badges, no price, no download button, no awards, no watermark or search UI. Mobile game marketing with calm botanical editorial craft. Final canvas MUST be landscape 3 wide by 2 tall.",
+      "generatedPath": "/Users/vuongquanghuy/.codex/generated_images/01a22258-f79e-7043-b119-c97418c27d88/exec-b724b130-f202-4078-8ec5-a251c5deba18.png"
+    }
+  ]
+}
