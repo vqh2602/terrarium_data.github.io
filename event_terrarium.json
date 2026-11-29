@@ -1,33 +1,13 @@
 {
     "data": [
-        {
-            "eventdata": [
-                {
-                    "local": "en",
-                    "description": "To avoid inappropriate names, we have temporarily suspended the account renaming feature",
-                    "title": "Support renaming accounts",
-                    "image": "https://i.imgur.com/tdKDxcW.png"
-                },
-                {
-                    "local": "vi",
-                    "description": "Để tránh các tên không phù hợp, nên chúng tôi tạm thời ngưng tính năng đổi tên tài khoản",
-                    "title": "Hỗ trợ đổi tên tài khoản",
-                    "image": "https://i.imgur.com/tdKDxcW.png"
-                }
-            ],
-            "start": "2024-05-05",
-            "end": "20100-12-30",
-            "create": "2020-11-01",
-            "version": "1.0.0",
-            "link": "https://www.vqhapp.name.vn/p/ho-tro-tai-khoan-terrarium-idle.html"
-        },
+       
         {
             "eventdata": [
                 {
                     "local": "en",
                     "description": "Match three identical symbols to win a surprise gift. 3 free spins every day.",
                     "title": "Lucky Garden 777",
-                    "image": "hhttps://iili.io/oqNPDBa.png"
+                    "image": "https://iili.io/oqNPDBa.png"
                 },
                 {
                     "local": "vi",
@@ -132,7 +112,7 @@
                     "local": "en",
                     "description": "30 random monthly check-in rewards: Oxygen, Gems, Tickets, Fertilizer & Shovels scaled by rarity. VIP members get 2x!",
                     "title": "30 Green Days",
-                    "image": "https://iili.io/oqBN7e4.png"
+                    "image": "https://iili.io/oqNvyGV.png"
                 },
                 {
                     "local": "vi",
