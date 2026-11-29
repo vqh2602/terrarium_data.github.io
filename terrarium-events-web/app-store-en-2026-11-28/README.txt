@@ -49,3 +49,11 @@ BỔ SUNG NGÀY 29/11/2026
 - search-result/terrarium-idle-search-result-1920x1280.png: ảnh Search Result 3:2.
 - Cả hai là PNG RGB không alpha, giữ phong cách chiến dịch hiện tại.
 - campaign-banner-search.json: prompt đầy đủ; masters/ lưu bản tạo bởi image_gen tích hợp.
+
+BỘ IPHONE DUO TẠO LẠI NGÀY 29/11/2026 — BẢN MỚI
+- iphone-duo-1398x2034-v2/: 3 PNG 1398 x 2034 px từ 3 ảnh Duo mới, RGB không alpha. Dùng bộ này cho ảnh chụp Duo mới.
+- Thiết kế riêng phủ kín canvas, không đệm hai bên như bản chuyển kích thước trước.
+- masters-duo-v2/: ảnh gốc do image_gen tích hợp tạo.
+- campaign-duo-v2.json: toàn bộ prompt cuối và ảnh tham chiếu; copy-duo-v2-en.txt: nội dung tiếng Anh.
+- Giữ lại bộ 7 ảnh Duo cũ trong iphone-duo-1398x2034/.
+- Màn hình do AI dựng lại theo tham chiếu, ngôn ngữ UI giữ theo ảnh tiếng Việt.

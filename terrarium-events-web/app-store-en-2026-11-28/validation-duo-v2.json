@@ -1,0 +1,26 @@
+[
+  {
+    "file": "iphone-duo-1398x2034-v2/01-peaceful-balcony.png",
+    "width": 1398,
+    "height": 2034,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 3872378
+  },
+  {
+    "file": "iphone-duo-1398x2034-v2/02-decorate-your-world.png",
+    "width": 1398,
+    "height": 2034,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4065117
+  },
+  {
+    "file": "iphone-duo-1398x2034-v2/03-beautiful-effects.png",
+    "width": 1398,
+    "height": 2034,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 4184524
+  }
+]
