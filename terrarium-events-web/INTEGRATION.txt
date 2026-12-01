@@ -38,7 +38,13 @@ Không truyền token trên URL. URL chỉ định sự kiện; eventId phải a
 WKScriptMessageHandlerWithReply phải được đăng ký tên terrariumEventV2.
 Native chỉ cho main frame trên HTTPS origin + path sự kiện đã cho phép gọi bridge;
 chặn điều hướng tới origin khác khỏi vùng bridge. Không gắn bridge vào trang tùy ý.
-Request luôn là {version:2, action, payload:{eventId,...}}.
+Request luôn là {version:2, action, payload:{eventId,campaignId,...}}.
+eventId xác định loại sự kiện; campaignId phân biệt chiến dịch theo đợt.
+shared/config.js khai báo campaignId riêng cho từng sự kiện: slot-2026-12,
+match-2026-12, oxygen-2026-12, level-2026-12, daily-2026-12,
+monthly-2026-12, harvest-2026-12. shared/bridge.js tự thêm vào mọi request.
+Backend cần xác minh campaignId thuộc eventId và dùng campaignId trong khóa
+transaction/claim để tiến độ và lượt nhận không bị trùng giữa các đợt.
 Đây là giao thức mới; KHÔNG tương thích trực tiếp TerrariumBridge.callHandler hiện tại.
 getContext trả lỗi AUTH_REQUIRED nếu chưa đăng nhập, không trả trạng thái giả.
 

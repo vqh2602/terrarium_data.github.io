@@ -18,6 +18,7 @@ export const getMatchRoundCost = getLevelScaledOxygenCost;
 
 export const events = {
   slot: {
+    campaignId: 'slot-2026-12',
     title: tr('Vườn may mắn 777'),
     subtitle: tr('Quay số nhận quà hiếm'),
     badge: tr('1 lượt miễn phí/ngày'),
@@ -29,6 +30,7 @@ export const events = {
     rewardQuantities: { plant30: 1, pot30: 1, oxygen: 5000 }
   },
   match: {
+    campaignId: 'match-2026-12',
     title: tr('Lật lá tìm quà'),
     subtitle: tr('Ghép cặp lá bí ẩn'),
     badge: tr('1 lượt miễn phí/ngày'),
@@ -47,6 +49,7 @@ export const events = {
     }
   },
   oxygen: {
+    campaignId: 'oxygen-2026-12',
     title: tr('Hơi thở khu vườn'),
     subtitle: tr('Tích luỹ O₂ mở mốc'),
     badge: tr('4 mốc quà'),
@@ -59,6 +62,7 @@ export const events = {
     milestones: [10000, 50000, 100000, 500000]
   },
   level: {
+    campaignId: 'level-2026-12',
     title: tr('Nhà vườn trưởng thành'),
     subtitle: tr('Quà thăng cấp tài khoản'),
     badge: tr('3 cấp độ'),
@@ -71,6 +75,7 @@ export const events = {
     milestones: [5, 15, 50]
   },
   daily: {
+    campaignId: 'daily-2026-12',
     title: tr('Bảy ngày xanh'),
     subtitle: tr('Điểm danh tích luỹ'),
     badge: tr('7 ngày quà'),
@@ -82,6 +87,7 @@ export const events = {
     rewardQuantities: { oxygen: 300, fertilizer: 1, pot8: 1, plant8: 1 }
   },
   monthly: {
+    campaignId: 'monthly-2026-12',
     title: tr('30 Ngày Xanh'),
     subtitle: tr('Điểm danh 30 ngày nhận quà ngẫu nhiên'),
     badge: tr('30 ngày/tháng'),
@@ -93,6 +99,7 @@ export const events = {
     rewardQuantities: { oxygen: 300, fertilizer: 1, shovel: 1, gemstone: 10, ticket: 1 }
   },
   harvest: {
+    campaignId: 'harvest-2026-12',
     title: tr('Thu hoạch khu vườn'),
     subtitle: tr('Cắt cây trưởng thành lên kệ'),
     badge: tr('Kệ thu hoạch'),
