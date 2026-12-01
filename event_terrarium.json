@@ -19,7 +19,7 @@
             "start": "2026-11-26",
             "end": "2026-12-31",
             "create": "2026-11-26",
-            "version": "1.0.0",
+            "version": "2.0.1",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/slot.html"
         },
         {
@@ -40,7 +40,7 @@
             "start": "2026-11-26",
             "end": "2026-12-31",
             "create": "2026-11-26",
-            "version": "1.0.0",
+            "version": "2.0.1",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/match.html"
         },
         {
@@ -61,7 +61,7 @@
             "start": "2026-11-26",
             "end": "2026-12-31",
             "create": "2026-11-26",
-            "version": "1.0.0",
+            "version": "2.0.1",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/oxygen.html"
         },
         {
@@ -82,7 +82,7 @@
             "start": "2026-11-26",
             "end": "2026-12-31",
             "create": "2026-11-26",
-            "version": "1.0.0",
+            "version": "2.0.1",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/level.html"
         },
         {
@@ -103,7 +103,7 @@
             "start": "2026-11-26",
             "end": "2026-12-31",
             "create": "2026-11-26",
-            "version": "1.0.0",
+            "version": "2.0.1",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/daily.html"
         },
         {
@@ -124,7 +124,7 @@
             "start": "2026-11-26",
             "end": "2027-12-31",
             "create": "2026-11-26",
-            "version": "1.0.0",
+            "version": "2.0.1",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/monthly.html"
         },
         {
@@ -145,7 +145,7 @@
             "start": "2026-11-26",
             "end": "2027-12-31",
             "create": "2026-11-27",
-            "version": "1.0.0",
+            "version": "2.0.1",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/harvest.html"
         }
     ]

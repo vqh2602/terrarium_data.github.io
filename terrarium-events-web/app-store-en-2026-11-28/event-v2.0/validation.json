@@ -14,5 +14,21 @@
     "color": "RGB",
     "hasAlpha": false,
     "bytes": 3608255
+  },
+  {
+    "file": "terrarium-idle-v2.0-winter-event-1920x1080.png",
+    "width": 1920,
+    "height": 1080,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 3319973
+  },
+  {
+    "file": "terrarium-idle-v2.0-winter-event-1080x1920.png",
+    "width": 1080,
+    "height": 1920,
+    "color": "RGB",
+    "hasAlpha": false,
+    "bytes": 3343276
   }
 ]
