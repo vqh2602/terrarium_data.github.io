@@ -1,13 +1,15 @@
 import { tr } from './i18n.js';
 // Chỉ mô phỏng để duyệt kịch bản. Không dùng để xác thực hoặc cấp quà thật.
-import { events, catalog } from './config.js';
+import { events, catalog, SLOT_FREE_SPINS_PER_DAY, MATCH_ATTEMPTS_PER_ROUND, MATCH_TILE_COUNT, getSlotSpinCost, getMatchRoundCost } from './config.js';
 import { currentVietnamMonthKey, generateMonthlyRewards, reconcileMonthlyRewards } from './monthlyRewards.js';
 export function createDemo(random = Math.random, options = {}) {
   const monthKey = options.monthKey || currentVietnamMonthKey();
   const s = {
     oxygenCollected: 2400,
-    level: 12,
-    spins: 3,
+    oxygenBalance: options.oxygenBalance ?? 3000,
+    level: options.level ?? 12,
+    spins: options.spins ?? SLOT_FREE_SPINS_PER_DAY,
+    spinSeq: 0,
     matchAvailable: true,
     rounds: 0,
     round: null,
@@ -62,6 +64,9 @@ export function createDemo(random = Math.random, options = {}) {
     s.claims.push(key);
     const entry = { id, ...catalog[id], claimedAt: nowLabel() };
     if (quantityOverride !== undefined) entry.quantity = quantityOverride;
+    if (id === 'oxygen') {
+      s.oxygenBalance += Number(entry.quantity || 0);
+    }
     s.wallet.push(entry);
   };
   return async function call(action, payload = {}) {
@@ -71,30 +76,56 @@ export function createDemo(random = Math.random, options = {}) {
       case 'getContext': break;
       case 'resolveAssets': return Object.fromEntries(payload.itemIds.map(id => [id, { ...catalog[id], image: null }]));
       case 'spin': {
-        if (!s.spins) throw Error(tr('Bạn đã dùng hết lượt hôm nay.'));
-        s.spins--;
+        let oxygenCost = 0;
+        if (s.spins > 0) {
+          s.spins--;
+        } else {
+          oxygenCost = getSlotSpinCost(s.level);
+          if (s.oxygenBalance < oxygenCost) {
+            throw Error(tr`Không đủ Oxygen để quay tiếp (cần ${oxygenCost} O₂).`);
+          }
+          s.oxygenBalance -= oxygenCost;
+        }
+        s.spinSeq++;
         const ids = events.slot.rewardIds;
         const symbols = Array.from({ length: 3 }, () => ids[Math.floor(random() * ids.length)]);
         const rewardId = symbols.every(x => x === symbols[0]) ? symbols[0] : null;
-        if (rewardId) s.pending.push({ id: `spin-${s.spins}`, rewardId, eventId: 'slot' });
-        s.lastSpin = { symbols, rewardId }; break;
+        if (rewardId) s.pending.push({ id: `spin-${s.spinSeq}`, rewardId, eventId: 'slot' });
+        s.lastSpin = { symbols, rewardId, oxygenCost }; break;
       }
       case 'startRound': {
-        if (!s.matchAvailable) throw Error(tr('Bạn đã dùng lượt chơi hôm nay.'));
-        s.matchAvailable = false;
-        const board = [...events.match.rewardIds, ...events.match.rewardIds, null];
+        if (!s.matchAvailable && s.round && !s.round.ended) {
+          throw Error(tr('Bạn đang có lượt chơi chưa hoàn thành.'));
+        }
+        let oxygenCost = 0;
+        if (s.matchAvailable) {
+          s.matchAvailable = false;
+        } else {
+          oxygenCost = getMatchRoundCost(s.level);
+          if (s.oxygenBalance < oxygenCost) {
+            throw Error(tr`Không đủ Oxygen để chơi tiếp (cần ${oxygenCost} O₂).`);
+          }
+          s.oxygenBalance -= oxygenCost;
+        }
+        const pairs = events.match.tilePairs || events.match.rewardIds;
+        const emptyCount = Math.max(0, MATCH_TILE_COUNT - pairs.length * 2);
+        const board = [...pairs, ...pairs, ...Array(emptyCount).fill(null)];
         for (let i = board.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [board[i], board[j]] = [board[j], board[i]]; }
-        s.round = { id: `round-${++s.rounds}`, board, open: [], revealed: {}, attempts: 3, ended: false }; break;
+        s.round = { id: `round-${++s.rounds}`, board, open: [], revealed: {}, attempts: MATCH_ATTEMPTS_PER_ROUND, ended: false, oxygenCost }; break;
       }
       case 'revealTile': {
         const r = s.round, i = payload.index;
-        if (!r || r.ended || r.id !== payload.roundId || !Number.isInteger(i) || i < 0 || i > 8 || r.open.includes(i)) throw Error(tr('Ô hoặc lượt chơi không hợp lệ.'));
+        if (!r || r.ended || r.id !== payload.roundId || !Number.isInteger(i) || i < 0 || i >= r.board.length || r.open.includes(i)) throw Error(tr('Ô hoặc lượt chơi không hợp lệ.'));
         if (r.open.length === 2) { r.open = []; r.revealed = {}; }
         r.open.push(i); r.revealed[i] = r.board[i];
         if (r.open.length === 2) {
           r.attempts--;
           const a = r.board[r.open[0]], b = r.board[r.open[1]];
-          if (a && a === b) { r.ended = true; s.pending.push({ id: r.id, rewardId: a, eventId: 'match' }); }
+          if (a && a === b) {
+            r.ended = true;
+            const spec = events.match.tileRewards?.[a] || { rewardId: a, quantity: events.match.rewardQuantities?.[a] ?? 1 };
+            s.pending.push({ id: r.id, rewardId: spec.rewardId, quantity: spec.quantity, eventId: 'match' });
+          }
           if (!r.attempts) r.ended = true;
         } break;
       }
@@ -119,7 +150,7 @@ export function createDemo(random = Math.random, options = {}) {
         } else {
           const reward = s.pending.find(x => x.id === payload.rewardId && x.eventId === payload.eventId);
           if (!reward) throw Error(tr('Không tìm thấy quà.'));
-          grant(reward.rewardId, `${payload.eventId}-${reward.id}`, event.rewardQuantities?.[reward.rewardId]);
+          grant(reward.rewardId, `${payload.eventId}-${reward.id}`, reward.quantity ?? event.rewardQuantities?.[reward.rewardId]);
           s.pending = s.pending.filter(x => x !== reward);
         } break;
       }

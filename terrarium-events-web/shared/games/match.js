@@ -1,5 +1,5 @@
-import { tr } from '../i18n.js';
-import { events } from '../config.js';
+import { tr, locale } from '../i18n.js';
+import { events, MATCH_ATTEMPTS_PER_ROUND, MATCH_TILE_COUNT, getMatchRoundCost } from '../config.js';
 import { el, createItemArt, itemDisplayName, itemLabel, svgIcon } from '../ui.js';
 import { fx } from '../fx.js';
 import { sfx } from '../sfx.js';
@@ -10,6 +10,13 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
   let prevRoundId = null;
   let els = {};
 
+  function resolveTile(tileId) {
+    if (!tileId) return { rewardId: null, quantity: 0 };
+    const spec = events.match.tileRewards?.[tileId];
+    if (spec) return spec;
+    return { rewardId: tileId, quantity: events.match.rewardQuantities?.[tileId] ?? 1 };
+  }
+
   function build() {
     built = true;
     root.replaceChildren();
@@ -17,19 +24,22 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
 
     const hud = el('div', undefined, 'stage-hud');
     const pipsWrap = el('div', undefined, 'attempt-pips');
-    const pips = Array.from({ length: 3 }, () => {
+    const pips = Array.from({ length: MATCH_ATTEMPTS_PER_ROUND }, () => {
       const p = el('span', '🍀', 'attempt-pip');
       pipsWrap.appendChild(p);
       return p;
     });
     const statusPill = el('span', '', 'hud-pill');
-    hud.append(pipsWrap, statusPill);
+    const costPill = el('span', '', 'hud-pill hud-pill--accent');
+    const balancePill = el('span', '', 'hud-pill');
+    balancePill.hidden = true;
+    hud.append(pipsWrap, statusPill, costPill, balancePill);
 
     const tray = el('div', undefined, 'match-tray');
     const board = el('div', undefined, 'match-board');
     const cards = [];
 
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < MATCH_TILE_COUNT; i++) {
       const card = el('button', undefined, 'leaf-card');
       card.type = 'button';
       card.style.setProperty('--idx', String(i));
@@ -48,7 +58,7 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
     const startOverlay = el('div', undefined, 'match-start-overlay');
     const startCard = el('div', undefined, 'match-start-card');
     startCard.append(
-      el('div', tr('9 ô lá bí ẩn · Tìm 1 cặp giống nhau'), 'match-start-sub'),
+      el('div', tr('16 ô lá bí ẩn (4×4) · Tìm 1 cặp giống nhau'), 'match-start-sub'),
     );
     const startBtn = el('button', undefined, 'btn btn-arcade');
     startBtn.type = 'button';
@@ -60,14 +70,21 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
     tray.append(board, startOverlay);
 
     const hint = el('div', '', 'match-hint');
-    wrap.append(hud, tray, hint);
+    const playAgainBtn = el('button', undefined, 'btn btn-arcade');
+    playAgainBtn.type = 'button';
+    playAgainBtn.innerHTML = `<span class="btn-shine"></span><span class="btn-label">${tr('CHƠI TIẾP')}</span>`;
+    playAgainBtn.hidden = true;
+    playAgainBtn.onclick = () => onStartRound();
+    wrap.append(hud, tray, hint, playAgainBtn);
     root.appendChild(wrap);
 
-    els = { wrap, pips, statusPill, tray, board, cards, startOverlay, startBtn, hint };
+    els = { wrap, pips, statusPill, costPill, balancePill, tray, board, cards, startOverlay, startBtn, hint, playAgainBtn };
   }
 
   async function onStartRound() {
-    if (animating || els.startBtn.disabled) return;
+    if (animating) return;
+    if (els.startOverlay && !els.startOverlay.classList.contains('is-hidden') && els.startBtn.disabled) return;
+    if (!els.playAgainBtn.hidden && els.playAgainBtn.disabled) return;
     animating = true;
     sfx.tap();
     let res = null;
@@ -144,37 +161,65 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
     const r = state.matchAvailable ? null : state.round;
     const isNewRound = (r?.id || null) !== prevRoundId;
     prevRoundId = r?.id || null;
-    const attempts = r ? r.attempts : state.matchAvailable ? 3 : 0;
+    const attempts = r ? r.attempts : state.matchAvailable ? MATCH_ATTEMPTS_PER_ROUND : 0;
+    const level = state.level ?? 1;
+    const cost = state.matchOxygenCost ?? getMatchRoundCost(level);
+    const hasBalance = typeof state.oxygenBalance === 'number';
+    const canAfford = !hasBalance || state.oxygenBalance >= cost;
 
     els.pips.forEach((p, i) => {
       p.classList.toggle('is-active', i < attempts);
     });
+    els.costPill.textContent = tr`Lv.${level} · ${cost.toLocaleString(locale)} O₂/lượt`;
+    if (hasBalance) {
+      els.balancePill.hidden = false;
+      els.balancePill.textContent = tr`Oxygen: ${state.oxygenBalance.toLocaleString(locale)}`;
+    } else {
+      els.balancePill.hidden = true;
+    }
 
     if (!r) {
+      const canStart = state.matchAvailable || canAfford;
       els.startOverlay.classList.toggle('is-hidden', false);
-      els.startBtn.disabled = busy || !state.matchAvailable;
+      els.playAgainBtn.hidden = true;
+      els.startBtn.disabled = busy || !canStart;
       els.startBtn.querySelector('.btn-label').textContent = state.matchAvailable
-        ? tr('BẮT ĐẦU LẬT LÁ')
-        : tr('ĐÃ HẾT LƯỢT HÔM NAY');
-      els.statusPill.textContent = state.matchAvailable ? tr('3 cặp thử · 1 lượt/ngày') : tr('Hẹn bạn ngày mai');
+        ? tr('BẮT ĐẦU LẬT LÁ (MIỄN PHÍ)')
+        : canAfford
+          ? tr`CHƠI TIẾP (${cost.toLocaleString(locale)} O₂)`
+          : tr`THIẾU OXYGEN (${cost.toLocaleString(locale)} O₂)`;
+      els.statusPill.textContent = state.matchAvailable
+        ? tr`${MATCH_ATTEMPTS_PER_ROUND} cặp thử · 1 lượt miễn phí/ngày`
+        : tr('Hết lượt miễn phí');
       els.hint.textContent = state.matchAvailable
-        ? tr('Nhấn Bắt đầu để trải 9 thẻ lá bí ẩn.')
-        : tr('Bạn đã hoàn thành lượt chơi hôm nay.');
+        ? tr('Nhấn Bắt đầu để trải 16 thẻ lá bí ẩn (tối đa 2 cặp / 4 ô).')
+        : canAfford
+          ? tr`Hết lượt miễn phí · Dùng ${cost.toLocaleString(locale)} O₂ để chơi lượt mới.`
+          : tr`Cần ${cost.toLocaleString(locale)} O₂ để chơi tiếp (Lv.${level}).`;
     } else {
       els.startOverlay.classList.add('is-hidden');
       if (r.ended) {
         const won = r.open.length === 2 && r.revealed[r.open[0]] && r.revealed[r.open[0]] === r.revealed[r.open[1]];
+        const wonTile = won ? resolveTile(r.revealed[r.open[0]]) : null;
         els.statusPill.textContent = won ? tr('Tìm thấy cặp quà!') : tr('Hết lượt thử');
         els.hint.textContent = won
-          ? tr`Tuyệt vời! Bạn đã ghép được cặp ${itemLabel(r.revealed[r.open[0]], assets, events.match.rewardQuantities?.[r.revealed[r.open[0]]])}.`
-          : tr('Đã dùng hết 3 lần thử cặp. Hẹn bạn ngày mai nhé!');
+          ? tr`Tuyệt vời! Bạn đã ghép được cặp ${itemLabel(wonTile.rewardId, assets, wonTile.quantity)}.`
+          : tr`Đã dùng hết ${MATCH_ATTEMPTS_PER_ROUND} lần thử cặp (4 ô).`;
+        els.playAgainBtn.hidden = false;
+        els.playAgainBtn.disabled = busy || !canAfford;
+        els.playAgainBtn.querySelector('.btn-label').textContent = canAfford
+          ? tr`CHƠI TIẾP (${cost.toLocaleString(locale)} O₂)`
+          : tr`THIẾU OXYGEN (${cost.toLocaleString(locale)} O₂)`;
       } else if (r.open.length === 1) {
+        els.playAgainBtn.hidden = true;
         els.statusPill.textContent = tr`Còn ${r.attempts} cặp thử`;
         els.hint.textContent = tr('Chọn thêm 1 lá khác để ghép cặp giống nhau!');
       } else if (r.open.length === 2) {
+        els.playAgainBtn.hidden = true;
         els.statusPill.textContent = tr`Còn ${r.attempts} cặp thử`;
         els.hint.textContent = tr('Chưa khớp! Chọn 1 lá mới để thử cặp tiếp theo.');
       } else {
+        els.playAgainBtn.hidden = true;
         els.statusPill.textContent = tr`Còn ${r.attempts} cặp thử`;
         els.hint.textContent = tr('Chạm vào 1 lá bất kỳ để lật mở.');
       }
@@ -196,18 +241,24 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
       if (!open) card.classList.remove('is-mismatch');
 
       card.disabled = busy || !r || r.ended || open;
+      const tileInfo = resolveTile(val);
       card.setAttribute(
         'aria-label',
-        open ? tr`Ô ${i + 1}: ${val ? itemLabel(val, assets, events.match.rewardQuantities?.[val]) : tr('lá trống')}` : tr`Lật ô ${i + 1}`
+        open ? tr`Ô ${i + 1}: ${tileInfo.rewardId ? itemLabel(tileInfo.rewardId, assets, tileInfo.quantity) : tr('lá trống')}` : tr`Lật ô ${i + 1}`
       );
 
       if (open) {
         const key = val === null ? '__null__' : String(val);
         if (back.dataset.rendered !== key) {
           back.dataset.rendered = key;
+          const caption = !tileInfo.rewardId
+            ? tr('Lá trống')
+            : tileInfo.quantity > 1
+              ? itemLabel(tileInfo.rewardId, assets, tileInfo.quantity)
+              : itemDisplayName(tileInfo.rewardId, assets);
           back.replaceChildren(
-            createItemArt(val, assets, { size: 'md' }),
-            el('span', val === null ? tr('Lá trống') : itemDisplayName(val, assets), 'tile-caption')
+            createItemArt(tileInfo.rewardId, assets, { size: 'md' }),
+            el('span', caption, 'tile-caption')
           );
         }
       } else if (back.dataset.rendered && (isNewRound || !r)) {

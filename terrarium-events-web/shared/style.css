@@ -658,9 +658,10 @@ header:not(.game-topbar):not(.topbar) a {
 
 .stage-hud {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
   margin-bottom: 16px;
 }
 
@@ -1034,8 +1035,8 @@ header:not(.game-topbar):not(.topbar) a {
 
 .match-board {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 11px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
   perspective: 950px;
 }
 

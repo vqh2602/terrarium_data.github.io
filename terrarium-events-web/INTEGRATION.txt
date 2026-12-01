@@ -51,8 +51,8 @@ xuất thumbnail PNG alpha khoảng 128–256px; không xuất texture các laye
 ID thiếu: trả tên fallback và image:null, UI hiển thị biểu tượng quà; không crash.
 Có thể thay data URL bằng HTTPS ảnh đã kiểm soát; không trả file:// của sandbox.
 
-spin {eventId,requestId}: backend tiêu lượt và tạo kết quả 3 symbol ID + pending reward.
-startRound {eventId,requestId}: backend tạo 9 ô, trả round.id, attempts, open/revealed.
+spin {eventId,requestId}: backend tiêu lượt miễn phí (1 lượt/ngày) hoặc trừ Oxygen theo level (Lv.1-10: 500 O2, Lv.11+: cấp số nhân) và tạo kết quả 3 symbol ID + pending reward.
+startRound {eventId,requestId}: backend tạo 16 ô (4x4: 4 cặp quà + 8 ô trống, 2 cặp thử / 4 ô), dùng lượt miễn phí (1 lượt/ngày) hoặc trừ Oxygen theo level (Lv.1-10: 500 O2, Lv.11+: cấp số nhân), trả round.id, attempts, open/revealed.
 revealTile {eventId,roundId,index,requestId}: chỉ trả ô đã mở, không gửi board ẩn.
 claimReward {eventId,milestone,requestId}: nhận mốc oxygen/level; web không gửi quantity.
 claimReward {eventId,rewardId,requestId}: nhận quà đã chốt trong spin/match.
@@ -63,7 +63,7 @@ Mỗi lệnh thay đổi trả snapshot mới sau khi lưu thành công; getCont
 round, pending rewards và receipt từ backend khi mở lại WebView.
 
 SNAPSHOT MẪU CHO UI HIỆN TẠI
-{oxygenCollected:2400,level:12,isVIP:false,spins:3,matchAvailable:true,
+{oxygenCollected:2400,oxygenBalance:3000,level:12,isVIP:false,spins:1,matchAvailable:true,
  round:null,claims:[],day:0,checkedToday:false,
  monthlyMonthKey:"2026-11",monthlyDay:0,monthlyCheckedToday:false,monthlyRewards:[],
  pending:[],wallet:[]}

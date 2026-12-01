@@ -1,5 +1,5 @@
-import { tr } from '../i18n.js';
-import { events } from '../config.js';
+import { tr, locale } from '../i18n.js';
+import { events, SLOT_FREE_SPINS_PER_DAY, getSlotSpinCost } from '../config.js';
 import { el, createItemArt, itemLabel } from '../ui.js';
 import { fx } from '../fx.js';
 import { sfx } from '../sfx.js';
@@ -39,10 +39,13 @@ export function createSlotGame({ root, runAction, getAssets, openClaimModal }) {
     // Top status & spin pips
     const hud = el('div', undefined, 'stage-hud');
     const pipsWrap = el('div', undefined, 'spin-pips');
-    const pips = Array.from({ length: 3 }, () => el('span', undefined, 'spin-pip'));
+    const pips = Array.from({ length: SLOT_FREE_SPINS_PER_DAY }, () => el('span', undefined, 'spin-pip'));
     pips.forEach(p => pipsWrap.appendChild(p));
     const turnsText = el('span', '', 'hud-pill');
-    hud.append(pipsWrap, turnsText);
+    const costPill = el('span', '', 'hud-pill hud-pill--accent');
+    const balancePill = el('span', '', 'hud-pill');
+    balancePill.hidden = true;
+    hud.append(pipsWrap, turnsText, costPill, balancePill);
 
     // Arcade machine cabinet
     const machine = el('div', undefined, 'slot-machine');
@@ -115,7 +118,7 @@ export function createSlotGame({ root, runAction, getAssets, openClaimModal }) {
     wrap.append(hud, machine, legend);
     root.appendChild(wrap);
 
-    els = { wrap, pips, turnsText, machine, marquee, payline, viewports, strips, lever, banner, spinBtn };
+    els = { wrap, pips, turnsText, costPill, balancePill, machine, marquee, payline, viewports, strips, lever, banner, spinBtn };
 
     // Position initial symbols cleanly
     const initialSyms = state.lastSpin?.symbols || ['7', '7', '7'];
@@ -150,19 +153,36 @@ export function createSlotGame({ root, runAction, getAssets, openClaimModal }) {
     }
 
     const spins = state.spins ?? 0;
+    const level = state.level ?? 1;
+    const cost = state.spinOxygenCost ?? getSlotSpinCost(level);
+    const hasBalance = typeof state.oxygenBalance === 'number';
+    const canAfford = !hasBalance || state.oxygenBalance >= cost;
+    const canSpin = spins > 0 || canAfford;
+
     els.pips.forEach((pip, i) => {
       pip.classList.toggle('is-active', i < spins);
     });
-    els.turnsText.textContent = spins > 0 ? tr`Còn ${spins}/3 lượt` : tr('Hết lượt hôm nay');
+    els.turnsText.textContent = spins > 0
+      ? tr`Còn ${spins}/${SLOT_FREE_SPINS_PER_DAY} lượt miễn phí`
+      : tr('Hết lượt miễn phí');
+    els.costPill.textContent = tr`Lv.${level} · ${cost.toLocaleString(locale)} O₂/lượt`;
+    if (hasBalance) {
+      els.balancePill.hidden = false;
+      els.balancePill.textContent = tr`Oxygen: ${state.oxygenBalance.toLocaleString(locale)}`;
+    } else {
+      els.balancePill.hidden = true;
+    }
 
-    const disabled = spinning || busy || spins <= 0;
+    const disabled = spinning || busy || !canSpin;
     els.spinBtn.disabled = disabled;
     els.lever.disabled = disabled;
     els.spinBtn.querySelector('.btn-label').textContent = spinning
       ? tr('ĐANG QUAY…')
       : spins > 0
-        ? tr('QUAY MAY MẮN')
-        : tr('ĐÃ HẾT LƯỢT');
+        ? tr('QUAY MIỄN PHÍ')
+        : canAfford
+          ? tr`QUAY (${cost.toLocaleString(locale)} O₂)`
+          : tr`THIẾU OXYGEN (${cost.toLocaleString(locale)} O₂)`;
 
     if (!spinning) {
       const h = cellHeight();
@@ -179,13 +199,19 @@ export function createSlotGame({ root, runAction, getAssets, openClaimModal }) {
       const won = Boolean(state.lastSpin?.rewardId);
       els.machine.classList.toggle('is-jackpot', won);
       if (!state.lastSpin) {
-        els.banner.textContent = spins > 0 ? tr('Chạm nút hoặc kéo cần để quay!') : tr('Hẹn bạn quay lại vào ngày mai!');
+        els.banner.textContent = spins > 0
+          ? tr('Chạm nút hoặc kéo cần để quay miễn phí!')
+          : canAfford
+            ? tr`Hết lượt miễn phí · Quay tiếp với ${cost.toLocaleString(locale)} O₂`
+            : tr`Cần ${cost.toLocaleString(locale)} O₂ để quay tiếp (Lv.${level})`;
         els.banner.className = 'slot-banner';
       } else if (won) {
         els.banner.textContent = tr`Trúng lớn! ${itemLabel(state.lastSpin.rewardId, assets, events.slot.rewardQuantities?.[state.lastSpin.rewardId])}`;
         els.banner.className = 'slot-banner is-win';
       } else {
-        els.banner.textContent = spins > 0 ? tr('Suýt trúng rồi! Thử lại lượt tiếp nhé') : tr('Chưa trúng lần này. Hẹn bạn ngày mai!');
+        els.banner.textContent = (spins > 0 || canAfford)
+          ? tr('Suýt trúng rồi! Thử lại lượt tiếp nhé')
+          : tr`Chưa trúng lần này. Cần ${cost.toLocaleString(locale)} O₂ để quay tiếp!`;
         els.banner.className = 'slot-banner is-miss';
       }
     }

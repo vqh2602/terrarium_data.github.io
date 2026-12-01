@@ -7,7 +7,7 @@ export function stateAssetIds(event, state) {
     ...(state?.wallet?.map(w => w.id) || []),
     ...(state?.pending?.map(p => p.rewardId) || []),
     ...(state?.monthlyRewards?.map(r => r.rewardId) || []),
-    ...Object.values(state?.round?.revealed || {}),
+    ...Object.values(state?.round?.revealed || {}).map(id => event.tileRewards?.[id]?.rewardId || id),
     ...(state?.lastSpin?.symbols || [])
   ].filter(id => typeof id === 'string' && id !== '7'))];
 }

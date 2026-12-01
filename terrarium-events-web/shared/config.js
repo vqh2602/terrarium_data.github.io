@@ -1,26 +1,50 @@
 import { tr } from './i18n.js';
+export const SLOT_FREE_SPINS_PER_DAY = 1;
+export const MATCH_FREE_ROUNDS_PER_DAY = 1;
+export const MATCH_ATTEMPTS_PER_ROUND = 2;
+export const MATCH_TILE_COUNT = 16;
+export const SLOT_BASE_OXYGEN_COST = 500;
+export const SLOT_SCALE_START_LEVEL = 10;
+export const SLOT_LEVEL_MULTIPLIER = 1.08;
+
+export function getLevelScaledOxygenCost(level = 1) {
+  const lv = Math.max(1, Math.floor(Number(level) || 1));
+  if (lv <= SLOT_SCALE_START_LEVEL) return SLOT_BASE_OXYGEN_COST;
+  return Math.round((SLOT_BASE_OXYGEN_COST * Math.pow(SLOT_LEVEL_MULTIPLIER, lv - SLOT_SCALE_START_LEVEL)) / 10) * 10;
+}
+
+export const getSlotSpinCost = getLevelScaledOxygenCost;
+export const getMatchRoundCost = getLevelScaledOxygenCost;
+
 export const events = {
   slot: {
     title: tr('Vườn may mắn 777'),
     subtitle: tr('Quay số nhận quà hiếm'),
-    badge: tr('3 lượt/ngày'),
+    badge: tr('1 lượt miễn phí/ngày'),
     theme: 'gold',
     icon: '🎰',
     description: tr('Ba biểu tượng giống nhau, một món quà bất ngờ.'),
-    rule: tr('3 lượt miễn phí mỗi ngày. Ba ô giống nhau sẽ nhận quà; kết quả khác chưa trúng. Tỷ lệ trong bản demo không phải tỷ lệ phát hành.'),
+    rule: tr('1 lượt quay miễn phí mỗi ngày. Sau khi hết lượt miễn phí, có thể dùng Oxygen để quay tiếp: Lv.1–10 tốn 500 Oxygen/lần; từ Lv.11 trở đi chi phí tăng theo cấp số nhân theo level tài khoản. Ba ô giống nhau sẽ nhận quà; kết quả khác chưa trúng.'),
     rewardIds: ['plant30', 'pot30', 'oxygen'],
     rewardQuantities: { plant30: 1, pot30: 1, oxygen: 5000 }
   },
   match: {
     title: tr('Lật lá tìm quà'),
     subtitle: tr('Ghép cặp lá bí ẩn'),
-    badge: tr('1 lượt/ngày'),
+    badge: tr('1 lượt miễn phí/ngày'),
     theme: 'emerald',
     icon: '🍃',
     description: tr('Chỉ cần tìm được một cặp giống nhau.'),
-    rule: tr('9 ô gồm 4 cặp quà và 1 ô lá trống. Mỗi lượt chơi được thử 3 cặp. Tìm được 1 cặp là kết thúc và nhận đúng quà đó. 1 lượt chơi miễn phí/ngày.'),
-    rewardIds: ['plant11', 'pot11', 'fertilizer', 'oxygen'],
-    rewardQuantities: { plant11: 1, pot11: 1, fertilizer: 1, oxygen: 3000 }
+    rule: tr('16 ô (4×4) gồm 4 cặp quà và 8 ô lá trống. Mỗi lượt chơi được mở tối đa 2 cặp (4 ô). Tìm được 1 cặp là kết thúc và nhận đúng quà đó. 1 lượt chơi miễn phí/ngày; hết lượt miễn phí có thể dùng Oxygen để chơi tiếp (Lv.1–10 tốn 500 O₂/lượt, từ Lv.11+ tăng theo cấp số nhân theo level tài khoản).'),
+    rewardIds: ['sticker5', 'pot11', 'oxygen'],
+    rewardQuantities: { sticker5: 1, pot11: 1, oxygen: 1000 },
+    tilePairs: ['sticker5', 'pot11', 'oxygen_1000', 'oxygen_2000'],
+    tileRewards: {
+      sticker5: { rewardId: 'sticker5', quantity: 1 },
+      pot11: { rewardId: 'pot11', quantity: 1 },
+      oxygen_1000: { rewardId: 'oxygen', quantity: 1000 },
+      oxygen_2000: { rewardId: 'oxygen', quantity: 2000 }
+    }
   },
   oxygen: {
     title: tr('Hơi thở khu vườn'),
@@ -182,6 +206,14 @@ export const catalog = {
     localImage: 'assets/items/pot1.png',
     quantity: 1,
     rarity: 'rare'
+  },
+  sticker5: {
+    name: tr('Quả cầu tuyết Noel'),
+    subname: tr('Sticker trang trí'),
+    icon: '❄️',
+    localImage: null,
+    quantity: 1,
+    rarity: 'epic'
   },
   pot8: {
     name: tr('Chậu đất nung dáng cao'),
