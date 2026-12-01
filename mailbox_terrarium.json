@@ -1,6 +1,46 @@
 {
   "data": [
     {
+      "id": "mail-2026-12-winter-event",
+      "category": "event",
+      "date": "2026-12-01",
+      "sender": "Ban quản trị Terrarium",
+      "pinned": true,
+      "minVersion": "1.0.0",
+      "action": {
+        "type": "route",
+        "target": "events"
+      },
+      "content": [
+        {
+          "local": "vi",
+          "title": "Sự kiện Mùa Đông 2026 đã chính thức mở cửa!",
+          "summary": "Không khí mùa đông đã về với khu vườn! Tham gia chuỗi sự kiện mới để nhận cây hiếm, chậu ấm áp và nhiều phần quà hấp dẫn.",
+          "body": "Xin chào các nhà làm vườn!\n\nSự kiện Mùa Đông 2026 đã chính thức khởi động trong mục Góc vườn → Sự kiện. Hãy ghé thăm khu vườn mỗi ngày để tham gia các hoạt động đặc biệt mùa lễ hội và mang về những phần quà giới hạn.",
+          "highlights": [
+            "Tham gia mini-game & nhiệm vụ tích lũy mùa đông nhận cây hiếm và chậu mới.",
+            "Điểm danh hàng ngày để tích lũy Oxygen, Đá quý, Phân bón và Xẻng.",
+            "Thành viên VIP được nhận thêm ưu đãi và phần thưởng gấp đôi trong chuỗi điểm danh."
+          ],
+          "image": "",
+          "actionLabel": "Tham gia Sự kiện ngay →"
+        },
+        {
+          "local": "en",
+          "title": "Winter 2026 Event Is Now Open!",
+          "summary": "Winter has arrived in the garden! Join the new seasonal event series to earn rare plants, cozy pots, and special rewards.",
+          "body": "Hello gardeners!\n\nThe Winter 2026 Event is now officially live under Garden Corner → Events. Visit your garden every day to join the seasonal activities and collect limited-time rewards.",
+          "highlights": [
+            "Play seasonal mini-games & milestone missions to unlock rare plants and new pots.",
+            "Check in daily to gather Oxygen, Gems, Fertilizer, and Shovels.",
+            "VIP members enjoy bonus perks and double (×2) check-in rewards."
+          ],
+          "image": "",
+          "actionLabel": "Join Events Now →"
+        }
+      ]
+    },
+    {
       "id": "mail-2026-11-events-v2",
       "category": "event",
       "date": "2026-11-27",
