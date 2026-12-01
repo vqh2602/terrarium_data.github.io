@@ -75,10 +75,31 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
     playAgainBtn.innerHTML = `<span class="btn-shine"></span><span class="btn-label">${tr('CHƠI TIẾP')}</span>`;
     playAgainBtn.hidden = true;
     playAgainBtn.onclick = () => onStartRound();
-    wrap.append(hud, tray, hint, playAgainBtn);
+
+    const legend = el('div', undefined, 'slot-legend');
+    legend.appendChild(el('span', tr('Phần thưởng có thể trúng:'), 'legend-title'));
+    const legendList = el('div', undefined, 'legend-items');
+    legend.appendChild(legendList);
+
+    wrap.append(hud, tray, hint, playAgainBtn, legend);
     root.appendChild(wrap);
 
-    els = { wrap, pips, statusPill, costPill, balancePill, tray, board, cards, startOverlay, startBtn, hint, playAgainBtn };
+    els = { wrap, pips, statusPill, costPill, balancePill, tray, board, cards, startOverlay, startBtn, hint, playAgainBtn, legendList };
+  }
+
+  function renderLegend(assets) {
+    if (!els.legendList) return;
+    const pairs = events.match.tilePairs || events.match.rewardIds;
+    els.legendList.replaceChildren();
+    for (const tileId of pairs) {
+      const { rewardId, quantity } = resolveTile(tileId);
+      const chip = el('div', undefined, 'legend-chip');
+      chip.append(
+        createItemArt(rewardId, assets, { size: 'xs' }),
+        el('span', `2× ${itemLabel(rewardId, assets, quantity)}`)
+      );
+      els.legendList.appendChild(chip);
+    }
   }
 
   async function onStartRound() {
@@ -157,6 +178,7 @@ export function createMatchGame({ root, runAction, getAssets, openClaimModal }) 
 
   function update(state, assets, busy) {
     if (!built) build();
+    renderLegend(assets);
 
     const r = state.matchAvailable ? null : state.round;
     const isNewRound = (r?.id || null) !== prevRoundId;

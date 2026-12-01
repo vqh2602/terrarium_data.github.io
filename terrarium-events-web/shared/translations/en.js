@@ -233,6 +233,7 @@ const en = {
   "Kéo cần quay": "Pull to spin",
   "Nhấn QUAY để thử vận may hôm nay!": "Press SPIN to try your luck today!",
   "Phần thưởng khi trùng 3 ô:": "Rewards for 3 matching symbols:",
+  "Phần thưởng có thể trúng:": "Possible rewards:",
   "Còn {0}/1 lượt miễn phí": "{0}/1 free spin left",
   "Hết lượt miễn phí": "No free spins left",
   "Lv.{0} · {1} O₂/lượt": "Lv.{0} · {1} O₂/spin",

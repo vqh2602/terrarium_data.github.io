@@ -1,48 +1,5 @@
 {
     "data": [
-       
-        {
-            "eventdata": [
-                {
-                    "local": "en",
-                    "description": "Match three identical symbols to win a surprise gift. 3 free spins every day.",
-                    "title": "Lucky Garden 777",
-                    "image": "https://iili.io/oqNPDBa.png"
-                },
-                {
-                    "local": "vi",
-                    "description": "Ba biểu tượng giống nhau, một món quà bất ngờ. 3 lượt miễn phí mỗi ngày.",
-                    "title": "Vườn may mắn 777",
-                    "image": "https://iili.io/oqNPDBa.png"
-                }
-            ],
-            "start": "2026-11-26",
-            "end": "2026-12-31",
-            "create": "2026-11-26",
-            "version": "2.0.1",
-            "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/slot.html"
-        },
-        {
-            "eventdata": [
-                {
-                    "local": "en",
-                    "description": "Find just one matching pair among 9 mystery leaf tiles. 1 free round every day.",
-                    "title": "Leaf Match",
-                    "image": "https://iili.io/oqBjcv4.png"
-                },
-                {
-                    "local": "vi",
-                    "description": "Chỉ cần tìm được một cặp giống nhau trong 9 ô lá bí ẩn. 1 lượt chơi miễn phí/ngày.",
-                    "title": "Lật lá tìm quà",
-                    "image": "https://iili.io/oqBjcv4.png"
-                }
-            ],
-            "start": "2026-11-26",
-            "end": "2026-12-31",
-            "create": "2026-11-26",
-            "version": "2.0.1",
-            "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/match.html"
-        },
         {
             "eventdata": [
                 {
@@ -68,13 +25,13 @@
             "eventdata": [
                 {
                     "local": "en",
-                    "description": "Earn rewards as your account levels up to milestones Level 5 / 10 / 20.",
+                    "description": "Earn rewards as your account levels up to milestones Level",
                     "title": "Growing Gardener",
                     "image": "https://iili.io/oqBNT1n.png"
                 },
                 {
                     "local": "vi",
-                    "description": "Mỗi bước trưởng thành, thêm một phần thưởng khi đạt mốc Level 5 / 10 / 20.",
+                    "description": "Mỗi bước trưởng thành, thêm một phần thưởng khi đạt mốc Level",
                     "title": "Nhà vườn trưởng thành",
                     "image": "https://iili.io/oqBNT1n.png"
                 }
@@ -147,6 +104,48 @@
             "create": "2026-11-27",
             "version": "2.0.1",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/harvest.html"
+        },
+        {
+            "eventdata": [
+                {
+                    "local": "en",
+                    "description": "Match three identical symbols to win a surprise gift. 3 free spins every day.",
+                    "title": "Lucky Garden 777",
+                    "image": "https://iili.io/oqNPDBa.png"
+                },
+                {
+                    "local": "vi",
+                    "description": "Ba biểu tượng giống nhau, một món quà bất ngờ. 3 lượt miễn phí mỗi ngày.",
+                    "title": "Vườn may mắn 777",
+                    "image": "https://iili.io/oqNPDBa.png"
+                }
+            ],
+            "start": "2026-11-26",
+            "end": "2026-12-31",
+            "create": "2026-11-26",
+            "version": "2.0.1",
+            "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/slot.html"
+        },
+        {
+            "eventdata": [
+                {
+                    "local": "en",
+                    "description": "Find just one matching pair among 9 mystery leaf tiles. 1 free round every day.",
+                    "title": "Leaf Match",
+                    "image": "https://iili.io/oqBjcv4.png"
+                },
+                {
+                    "local": "vi",
+                    "description": "Chỉ cần tìm được một cặp giống nhau trong 9 ô lá bí ẩn. 1 lượt chơi miễn phí/ngày.",
+                    "title": "Lật lá tìm quà",
+                    "image": "https://iili.io/oqBjcv4.png"
+                }
+            ],
+            "start": "2026-11-26",
+            "end": "2026-12-31",
+            "create": "2026-11-26",
+            "version": "2.0.1",
+            "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/match.html"
         }
     ]
 }
