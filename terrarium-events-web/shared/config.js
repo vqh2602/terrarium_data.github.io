@@ -107,7 +107,7 @@ export const events = {
     icon: '⏳',
     description: tr('Đưa hộp màu lên băng chuyền để hút hết tranh cát.'),
     rule: tr('Hộp đầu tự chạy. Sau một vòng không hút được cát, hộp tự về khay. Chọn hộp cùng màu với cát ở đáy tranh. Mỗi hộp chỉ hút cát ngay phía trên khi đi qua. Số trên hộp là sức chứa còn lại. Hộp đầy tự rời băng chuyền. Chạm hộp đang chạy để thu về hoặc dùng Xếp lại để đổi chỗ hai hộp trong khay.'),
-    rewardIds: ['oxygen','gemstone','fertilizer','ticket']
+    rewardIds: ['oxygen','gemstone','fertilizer','ticket','sticker7']
   },
   harvest: {
     campaignId: 'harvest-2026-12',
@@ -224,6 +224,10 @@ export const catalog = {
     localImage: 'assets/items/pot1.png',
     quantity: 1,
     rarity: 'rare'
+  },
+  sticker7: {
+    name: tr('Chuông gió cá sứ'), subname: tr('Sticker trang trí'),
+    icon: '🎐', localImage: null, quantity: 1, rarity: 'epic'
   },
   sticker5: {
     name: tr('Quả cầu tuyết Noel'),
