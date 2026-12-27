@@ -1,4 +1,5 @@
 const en = {
+  'Cập nhật ứng dụng để chơi Tranh cát.': 'Update the app to play Sand Art.',
   'Thử nhận lại': 'Retry reward', 'Kho DEV': 'DEV inventory',
   'Tiếp tục': 'Continue', 'Bản đồ': 'Level map', 'Vùng': 'Region', 'Vùng trước': 'Previous region', 'Vùng sau': 'Next region',
   'Chọn vùng': 'Choose region', 'Đã qua': 'Cleared', 'Đang mở': 'Available', 'Chưa mở': 'Locked',

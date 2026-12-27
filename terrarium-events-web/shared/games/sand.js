@@ -9,10 +9,10 @@ import { width, height, palette, scenes, maxLevel, newBoard, suction, settle, be
 
 const names = ['Xanh biển','Vàng','Kem','Nâu','Đỏ','Xanh lá','Tím','Lam đậm','Hồng','Cam'];
 const step = 1000/60;
-export function createSandGame({root, isDemo = false}) {
+export function createSandGame({root, isDemo = false, account}) {
   const audio = createSandAudio();
-  const campaign = progress(isDemo);
-  const wallet = isDemo ? devWallet() : null;
+  const campaign = isDemo ? progress(true) : account.campaign;
+  const wallet = isDemo ? devWallet() : account;
   const prize = el('div',null,'sand-prize');
   prize.setAttribute('role','status');
   async function award() {
@@ -20,8 +20,8 @@ export function createSandGame({root, isDemo = false}) {
     prize.textContent = tr('Đang đồng bộ…');
     try {
       const items = await wallet.award(board.level);
-      campaign.finish(board.level);
-      prize.textContent = items ? '🎁 DEV · '+rewardText(items) : tr('Quà đã nhận.');
+      if (isDemo) campaign.finish(board.level);
+      prize.textContent = items ? (isDemo ? '🎁 DEV · ' : '🎁 ')+rewardText(items) : tr('Quà đã nhận.');
       sort.disabled = mapButton.disabled = false;
     } catch {
       const retry = el('button',tr('Thử nhận lại'),'btn btn-ghost btn-sm');
@@ -76,7 +76,7 @@ export function createSandGame({root, isDemo = false}) {
     meter.value = meter.max-board.remaining;
     total.textContent = meter.value + ' / ' + meter.max;
     sort.textContent = tr(!board.remaining ? (board.level === maxLevel ? 'Bản đồ' : 'Màn tiếp') : sorting ? 'Xong' : 'Xếp lại');
-    hint.textContent = tr(!board.remaining ? (board.level === maxLevel ? 'Hoàn thành 1.000 màn!' : 'Đã hút hết cát!') : sorting ? 'Chọn hai hộp để đổi chỗ.' :
+    hint.textContent = tr(!board.remaining ? (board.level === maxLevel && !isDemo ? 'Hoàn thành 1.000 màn!' : 'Đã hút hết cát!') : sorting ? 'Chọn hai hộp để đổi chỗ.' :
       active.size ? 'Chạm hộp đang chạy để thu về.' : 'Chọn màu đang lộ ở đáy tranh.');
     tray.replaceChildren();
     board.tray.forEach((bin,i) => {
@@ -179,8 +179,7 @@ export function createSandGame({root, isDemo = false}) {
     }
     refresh();
     if (!board.remaining) {
-      if (wallet) award();
-      else campaign.finish(board.level);
+      award();
       belt.style.animationPlayState = 'paused';
       audio.run(false);
       sfx.claim();
@@ -260,7 +259,7 @@ export function createSandGame({root, isDemo = false}) {
       previous = performance.now();
       if (active.size || board.moving) frame = requestAnimationFrame(tick);
     });
-    if (wallet) {
+    if (isDemo) {
       const summary = el('div',tr('Kho DEV')+' · '+(rewardText(wallet.totals()) || '—'),'sand-prize');
       map.prepend(summary);
     }
@@ -278,7 +277,7 @@ export function createSandGame({root, isDemo = false}) {
     elapsed = simulated = 0;
     active = new Map();
     board = newBoard(level);
-    if (wallet) prize.textContent = '🎁 DEV · '+rewardText(sandRewards(level));
+    prize.textContent = campaign.isDone(level) ? tr('Quà đã nhận.') : (isDemo ? '🎁 DEV · ' : '🎁 ')+rewardText(sandRewards(level));
     const title = tr(scenes[(level-1)%scenes.length]);
     canvas.setAttribute('aria-label', title);
     const subtitle = document.getElementById('subtitle');
@@ -306,7 +305,7 @@ export function createSandGame({root, isDemo = false}) {
   return { update() {
     if (root.contains(canvas)) return;
     root.replaceChildren(caption, hud, canvas, belt, hint, tray, map);
-    if (wallet) root.insertBefore(prize,tray);
+    root.insertBefore(prize,tray);
     showMap();
   }};
 }

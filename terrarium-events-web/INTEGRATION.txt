@@ -10,7 +10,7 @@ CẤU TRÚC
 index.html: danh mục bản demo
 KICH_BAN.html: kịch bản để duyệt
 8 URL trong events/: slot.html, match.html, oxygen.html, level.html, daily.html, monthly.html, harvest.html, sand.html
-sand.html là trang DEV độc lập, không gọi terrariumEventV2.
+sand.html tự kết nối terrariumEventV2 khi mở trong app.
 shared/config.js: sản phẩm, luật và các ngưỡng MẪU để hiển thị
 shared/monthlyRewards.js: bộ tạo ngẫu nhiên 30 phần thưởng tháng theo độ quý hiếm cho demo/UI
 shared/app.js: UI chung
@@ -113,9 +113,9 @@ KIỂM TRA NGHIỆM THU TÍCH HỢP
 2 thiết bị cùng nhận mốc; spam tap; retry cùng requestId sau timeout;
 reload giữ kết quả và round; nhận trùng bị chặn; tiêu oxygen không giảm tiến độ;
 qua 00:00 theo timezone backend; hết hạn; tài khoản đã có cây/chậu; mất mạng giữa claim.
-Tranh cát DEV
-- Trang duy nhất events/sand.html dùng cho file offline, demo web và iOS Debug. Chạy npm run build:sand sau khi sửa JS/CSS, dùng esbuild 0.28.2.
-- App lấy link từ event_terrarium.json, campaignId sand-2026-12. Chỉ Debug cho phép mở sand. Không đóng gói thêm HTML trong app.
-- Trình duyệt demo và offline sử dụng kho thử riêng. Debug iOS nạp HTTPS từ feed, truyền sandDevCurrent/sandDevReceipts và chỉ nhận {level} qua sandDev. Swift tính quà, trả {level, granted, items}. Mỗi tài khoản trên máy lưu một biên nhận mỗi màn trong UserDefaults dev.sand.v1.<uid>.
-- Lần đầu qua màn L nhận 100 + 50 * floor((L-1)/100) Oxy. Cộng dồn 2 đá quý mỗi 5, 1 phân bón mỗi 10 và 1 vé thời tiết mỗi 50 màn.
-- DEV không ghi garden/Firestore, feed công khai có mục sand chỉ app Debug hỗ trợ. Đây là cơ chế thử giao diện, không xác thực gameplay để phát hành quà thật.
+Tranh cát — tài khoản và mô phỏng
+- events/sand.html dùng chung cho iOS và trình duyệt. Chạy npm run build:sand sau khi sửa JS/CSS (esbuild 0.28.2).
+- iOS dùng getContext với campaignId sand-2026-12. Native trả sandCompleted theo UID. Nếu xác thực hoặc đồng bộ lỗi, chặn chơi và cho thử lại. Chỉ trình duyệt không có bridge mới dùng kho thử và mở mọi màn.
+- completeSandLevel chỉ gửi level, eventId và campaignId. Native tính thưởng và ghi sandCompleted cùng cập nhật garden trong một giao dịch. Màn đã hoàn thành không cấp lại. Lưu mốc vượt màn, không lưu hạt cát giữa ván. Không nhập dữ liệu DEV.
+- Mỗi màn L nhận 100 + 50 * floor((L-1)/100) Oxy. Cộng dồn 2 đá quý mỗi 5, 1 phân bón mỗi 10 và 1 vé thời tiết mỗi 50 màn.
+- Native kiểm tra nguồn trang và thứ tự màn. Chưa có xác minh độc lập bản ghi thao tác trên máy chủ.

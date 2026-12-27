@@ -133,3 +133,25 @@ test('DEV rewards: milestone stacking, replay and native retries', async () => {
   assert.equal(await native.award(2),null);
   assert.equal(calls,2);
 });
+
+import {connectSand} from './games/sandRewards.js';
+test('signed-in maps isolate users, ignore demo progress and require native confirmation',async()=>{
+  const campaignId='sand-2026-12';
+  const user=n=>({postMessage:async({action,payload})=>{
+    assert.equal(payload.campaignId,campaignId);
+    if(action==='getContext') return {campaignId,sandCompleted:n};
+    assert.deepEqual(payload,{eventId:'sand',campaignId,level:n+1});
+    return {campaignId,sandCompleted:n+1,sandLevel:n+1,sandGranted:true,sandItems:{oxygen:100}};
+  }});
+  const a=await connectSand(user(9),campaignId), b=await connectSand(user(0),campaignId);
+  assert.equal(a.campaign.current(),10);
+  await assert.rejects(a.award(11));
+  assert.deepEqual(await a.award(10),{oxygen:100});
+  assert.equal(await a.award(10),null);
+  assert.equal(a.campaign.current(),11);
+  assert.equal(b.campaign.current(),1);
+  await assert.rejects(connectSand({postMessage:async()=>({})},campaignId));
+  const failed=await connectSand({postMessage:async({action})=>action==='getContext'?{campaignId,sandCompleted:0}:{}},campaignId);
+  await assert.rejects(failed.award(1));
+  assert.equal(failed.campaign.current(),1);
+});

@@ -47,3 +47,33 @@ export function devWallet(bridge = globalThis.webkit?.messageHandlers?.sandDev) 
     }
   };
 }
+
+// A connected game never reads preview storage. Only an authenticated reply
+// may advance the map, including after a lost response or a second device win.
+export async function connectSand(bridge, campaignId) {
+  const send = (action, fields = {}) => bridge.postMessage({
+    version:2, action, payload:{eventId:'sand',campaignId,...fields}
+  });
+  const valid = n => Number.isInteger(n) && n>=0 && n<=maxLevel;
+  const initial = await send('getContext');
+  if (initial?.campaignId!==campaignId || !valid(initial.sandCompleted)) throw Error('Missing sand progress');
+  let completed = initial.sandCompleted;
+  const campaign = {
+    read:()=>completed,
+    current:()=>Math.min(maxLevel,completed+1),
+    canEnter:n=>valid(n) && n>0 && n<=completed+1,
+    isDone:n=>n<=completed
+  };
+  return {campaign, async award(level) {
+    if (!campaign.canEnter(level)) throw Error('Locked level');
+    if (campaign.isDone(level)) return null;
+    const result = await send('completeSandLevel',{level});
+    if (result?.campaignId!==campaignId || !valid(result.sandCompleted) ||
+        result.sandCompleted<level || result.sandLevel!==level ||
+        typeof result.sandGranted!=='boolean' || (result.sandGranted && !result.sandItems)) {
+      throw Error('Unconfirmed completion');
+    }
+    completed = result.sandCompleted;
+    return result.sandGranted ? result.sandItems : null;
+  }};
+}

@@ -152,14 +152,14 @@
                 {
                     "local": "en",
                     "title": "Sand Art",
-                    "description": "Explore 1,000 levels. First clears earn test rewards in your inventory.",
-                    "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png"
+                    "description": "Clear 1,000 sand paintings. Earn Oxygen and milestone rewards on your first clear of each level.",
+                    "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png?v=2"
                 },
                 {
                     "local": "vi",
                     "title": "Tranh cát",
-                    "description": "Chinh phục 1.000 màn. Nhận quà thử vào kho DEV khi vượt mỗi màn lần đầu.",
-                    "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png"
+                    "description": "Chinh phục 1.000 bức tranh cát. Nhận Oxy khi lần đầu vượt mỗi màn và quà thêm ở các mốc đặc biệt.",
+                    "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png?v=2"
                 }
             ],
             "start": "2026-12-27",
