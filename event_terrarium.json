@@ -18,7 +18,7 @@
             "start": "2026-11-26",
             "end": "2026-12-31",
             "create": "2026-11-26",
-            "version": "2.0.1",
+            "version": "2.0.2",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/oxygen.html"
         },
         {
@@ -39,7 +39,7 @@
             "start": "2026-11-26",
             "end": "2026-12-31",
             "create": "2026-11-26",
-            "version": "2.0.1",
+            "version": "2.0.2",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/level.html"
         },
         {
@@ -60,7 +60,7 @@
             "start": "2026-11-26",
             "end": "2026-12-31",
             "create": "2026-11-26",
-            "version": "2.0.1",
+            "version": "2.0.2",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/daily.html"
         },
         {
@@ -81,7 +81,7 @@
             "start": "2026-11-26",
             "end": "2027-12-31",
             "create": "2026-11-26",
-            "version": "2.0.1",
+            "version": "2.0.2",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/monthly.html"
         },
         {
@@ -102,7 +102,7 @@
             "start": "2026-11-26",
             "end": "2027-12-31",
             "create": "2026-11-27",
-            "version": "2.0.1",
+            "version": "2.0.2",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/harvest.html"
         },
         {
@@ -123,7 +123,7 @@
             "start": "2026-11-26",
             "end": "2026-12-31",
             "create": "2026-11-26",
-            "version": "2.0.1",
+            "version": "2.0.2",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/slot.html"
         },
         {
@@ -144,20 +144,20 @@
             "start": "2026-11-26",
             "end": "2026-12-31",
             "create": "2026-11-26",
-            "version": "2.0.1",
+            "version": "2.0.2",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/match.html"
         },
         {
             "eventdata": [
                 {
                     "local": "en",
-                    "title": "Sand Art · DEV",
-                    "description": "Explore 1,000 levels. First clears earn test rewards in your DEV inventory.",
+                    "title": "Sand Art",
+                    "description": "Explore 1,000 levels. First clears earn test rewards in your inventory.",
                     "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png"
                 },
                 {
                     "local": "vi",
-                    "title": "Tranh cát · DEV",
+                    "title": "Tranh cát",
                     "description": "Chinh phục 1.000 màn. Nhận quà thử vào kho DEV khi vượt mỗi màn lần đầu.",
                     "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png"
                 }
@@ -165,7 +165,7 @@
             "start": "2026-12-27",
             "end": "2027-12-31",
             "create": "2026-12-27",
-            "version": "",
+            "version": "2.0.2",
             "campaignId": "sand-2026-12",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/sand.html"
         }
