@@ -1,4 +1,7 @@
 const en = {
+  'Chuông gió cá sứ': 'Porcelain Fish Wind Chime',
+  'Vượt màn 100 nhận sticker miễn phí': 'Clear level 100 for a free sticker',
+  'Cập nhật ứng dụng để nhận quà.': 'Update the app to collect your gift.',
   'Cập nhật ứng dụng để chơi Tranh cát.': 'Update the app to play Sand Art.',
   'Thử nhận lại': 'Retry reward', 'Kho DEV': 'DEV inventory',
   'Tiếp tục': 'Continue', 'Bản đồ': 'Level map', 'Vùng': 'Region', 'Vùng trước': 'Previous region', 'Vùng sau': 'Next region',
