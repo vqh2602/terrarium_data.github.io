@@ -1,0 +1,150 @@
+[data-event="sand"] #play {
+  max-width: 490px;
+  margin: auto;
+  padding: 14px;
+}
+.sand-hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.sand-hud progress { flex: 1; min-width: 0; width: 0; accent-color: #bcf380; }
+.sand-hud button { padding: 8px 12px; }
+.sand-hud + canvas {
+  display: block;
+  width: 100%;
+  border: 6px solid #cd8950;
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: #102925;
+  box-shadow: 0 -2px #ffdb91;
+}
+.sand-belt {
+  position: relative;
+  height: 58px;
+  margin-top: 12px;
+  background: repeating-linear-gradient(110deg,#273c3d 0 13px,#152728 14px 17px);
+  border-block: 4px solid #e5ae60;
+  border-radius: 9px;
+}
+.sand-tray {
+  display: grid;
+  grid-template-columns: repeat(6,1fr);
+  gap: 6px;
+  background: #efce8e;
+  padding: 8px;
+  border-radius: 16px;
+}
+.sand-tray > div {
+  height: clamp(42px, 6vh, 55px);
+  border-radius: 10px;
+  background: #d8ad66;
+  box-shadow: inset 0 3px 3px #78462d40;
+}
+.sand-bin {
+  display: block;
+  position: relative;
+  cursor: pointer;
+  touch-action: manipulation;
+  width: 100%;
+  height: 100%;
+  padding: 7px 0 0;
+  border: 2px solid #503326;
+  border-radius: 7px 7px 12px 12px;
+  background: var(--paint);
+  color: white;
+  font: 900 15px system-ui;
+  text-shadow: -1px -1px #342822, 1px -1px #342822, -1px 1px #342822, 1px 1px #342822;
+  box-shadow: inset 0 -5px #0002, inset 3px 0 #fff4;
+}
+.sand-bin::before {
+  content: '';
+  position: absolute;
+  inset: 2px 6% auto;
+  height: 17%;
+  background: #25182069;
+  border-radius: 6px;
+  box-shadow: 0 2px #fff7;
+}
+.sand-bin.chosen { outline: 3px solid white; transform: translateY(-4px); }
+.sand-belt .sand-bin {
+  position: absolute;
+  width: 15%;
+  height: 46px;
+  top: 2px;
+  /* RAF drives position. Never tween the offscreen jump between laps. */
+  transition: none;
+  will-change: transform;
+}
+.sand-belt i {
+  position: absolute;
+  width: 1.5px;
+  height: 1.5px;
+  box-shadow: -2px 2px currentColor, 2px -1px currentColor, 1px 3px currentColor;
+  border-radius: 50%;
+  top: -19px;
+  pointer-events: none;
+  animation: sand-flow .15s ease-in forwards;
+}
+@keyframes sand-flow { to { transform: translate(var(--drift),24px) scale(.65); opacity: 0; } }
+.sand-hint { text-align: center; font-size: 13px; margin: 10px 0; color: #ffedbf; }
+.sand-tray .sand-bin:not(.ready):not(.chosen) { opacity: .64; }
+.sand-tray .sand-bin.ready:not(.chosen) { outline: 2px solid #fffbd9; }
+.sand-caption { display:block; margin-bottom:6px; color:#ffe3a0; font-size:14px; }
+.sand-belt {
+  background: repeating-linear-gradient(110deg,#405757 0 13px,#152728 14px 17px);
+  container-type: inline-size;
+  clip-path: inset(-22px 0 0);
+  background-size: 14.5% 100%;
+  animation: sand-conveyor var(--lap, 2970ms) linear infinite;
+}
+@keyframes sand-conveyor { to { background-position: 135.672515% 0; } }
+[data-event="sand"] #play { position: relative; }
+.sand-bin.sand-return, .sand-bin.sand-full {
+  pointer-events: none;
+  cursor: default;
+  display: grid;
+  place-items: center;
+}
+.sand-bin.sand-return {
+  position: absolute;
+  z-index: 5;
+  transform-origin: top left;
+  filter: drop-shadow(0 5px 4px #24190455);
+}
+.sand-bin.sand-full { opacity: .72; font-size: 20px; }
+.sand-tray .sand-target { outline: 2px dashed #fff2ba; outline-offset: -3px; }
+
+#play.sand-mapping > :not(.sand-map), .sand-map[hidden] { display:none; }
+.sand-map-header { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.sand-map-header select {
+  min-width:0; padding:9px; color:#fff4ce; background:#174438; font:bold 15px system-ui;
+  border:1px solid #ffffff35; border-radius:12px; text-align:center;
+}
+.sand-map-header span { font:bold 13px system-ui; color:#ffedbf; }
+.sand-map-header .btn { font-size:14px; padding:12px; }
+.sand-land {
+  position:relative; width:100%; max-width:380px; margin:12px auto;
+  aspect-ratio:4/5; border-radius:20px; overflow:hidden; isolation:isolate;
+}
+.sand-land svg { display:block; width:100%; }
+.sand-land .sand-stop {
+  position:absolute; transform:translate(-50%,-50%); width:16%; aspect-ratio:1;
+  padding:0; border:3px solid #fff3ca; border-radius:50%;
+  font:900 clamp(13px,4vw,17px) system-ui; color:#fff; background:#198866;
+  box-shadow:0 4px #166248,0 7px 8px #15362145,inset 0 3px #ffffff50;
+}
+.sand-stop.done::after, .sand-stop.locked::after {
+  position:absolute; right:-5px; top:-6px; font-size:13px;
+}
+.sand-stop.done::after { content:'✓'; background:#fff3ca; color:#176b50; border-radius:50%; width:18px; }
+.sand-stop.locked::after { content:'🔒'; }
+.sand-stop.locked:disabled { opacity:1; background:#61747a; box-shadow:0 4px #384f56; color:#f2f7fa; }
+.sand-stop.current { background:#ffcc53; color:#603111; box-shadow:0 4px #b66d29,0 0 0 7px #fff8; }
+.sand-stop.current::before { content:'▼'; position:absolute; top:-25px; left:0; width:100%; color:#87401d; }
+.sand-map-open { float:right; margin-top:-4px; padding:5px 10px; }
+.sand-caption { min-height:30px; }
+.sand-stop.available { background:#25779d; box-shadow:0 4px #155375; }
+.sand-prize { padding:9px; margin:8px 0; font-size:13px; text-align:center; color:#ffecab; background:#102925; border-radius:12px; }

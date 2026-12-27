@@ -98,6 +98,17 @@ export const events = {
     rewardIds: ['oxygen', 'fertilizer', 'shovel', 'gemstone', 'ticket'],
     rewardQuantities: { oxygen: 300, fertilizer: 1, shovel: 1, gemstone: 10, ticket: 1 }
   },
+  sand: {
+    campaignId: 'sand-2026-12',
+    title: tr('Tranh cát'),
+    subtitle: tr('1.000 màn chơi'),
+    badge: tr('Giải đố'),
+    theme: 'emerald',
+    icon: '⏳',
+    description: tr('Đưa hộp màu lên băng chuyền để hút hết tranh cát.'),
+    rule: tr('Hộp đầu tự chạy. Sau một vòng không hút được cát, hộp tự về khay. Chọn hộp cùng màu với cát ở đáy tranh. Mỗi hộp chỉ hút cát ngay phía trên khi đi qua. Số trên hộp là sức chứa còn lại. Hộp đầy tự rời băng chuyền. Chạm hộp đang chạy để thu về hoặc dùng Xếp lại để đổi chỗ hai hộp trong khay.'),
+    rewardIds: ['oxygen','gemstone','fertilizer','ticket']
+  },
   harvest: {
     campaignId: 'harvest-2026-12',
     title: tr('Thu hoạch khu vườn'),

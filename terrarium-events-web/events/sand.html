@@ -1,0 +1,2542 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Terrarium · Tranh cát</title>
+  <style id="sand-styles">
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --bg-deep: #071e18;
+  --bg-mid: #0e382c;
+  --bg-glow: #1b644a;
+  --surface: rgba(15, 48, 38, 0.72);
+  --surface-strong: rgba(12, 38, 30, 0.92);
+  --border: rgba(164, 232, 192, 0.22);
+  --border-bright: rgba(203, 250, 138, 0.55);
+  --text: #effcf4;
+  --muted: #b3d4c2;
+  --lime: #cbfa8a;
+  --lime-deep: #78c850;
+  --gold: #ffdc89;
+  --gold-deep: #d99b26;
+  --mint: #67e8c2;
+  --coral: #ff8c75;
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--bg-deep);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 90% 55% at 75% -10%, rgba(44, 148, 104, 0.42), transparent 65%),
+    radial-gradient(circle at 15% 85%, rgba(25, 92, 69, 0.35), transparent 55%),
+    linear-gradient(170deg, #071d17 0%, #0b2c23 48%, #061813 100%);
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* FX Canvas & Overlays */
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fx-float {
+  position: fixed;
+  transform: translate(-50%, 0);
+  z-index: 80;
+  pointer-events: none;
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(12, 36, 28, 0.92);
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  animation: floatUp 1.05s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+.fx-float-mint {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+
+.fx-flyer {
+  position: fixed;
+  z-index: 85;
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+
+.fx-flyer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.75); }
+  20% { opacity: 1; transform: translate(-50%, -8px) scale(1.06); }
+  100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+}
+
+/* Shared Buttons & Controls */
+button,
+.btn,
+a.button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  transition: transform 0.14s cubic-bezier(0.3, 0.7, 0.4, 1.5), filter 0.18s, opacity 0.18s;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.btn,
+a.button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 13px 22px;
+  color: #133528;
+  background: var(--lime);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none !important;
+  filter: grayscale(0.25);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #d7fc99 0%, #a5ea66 100%);
+  box-shadow: 0 4px 0 #5a9c36, 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #5a9c36;
+}
+
+.btn-arcade {
+  background: linear-gradient(180deg, #ffe99e 0%, #f4c14e 52%, #dfa02c 100%);
+  color: #2f1f04;
+  border: 1.5px solid #fff3c4;
+  box-shadow: 0 5px 0 #9f6a11, 0 10px 24px rgba(244, 193, 78, 0.28);
+  letter-spacing: 0.03em;
+}
+
+.btn-arcade:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.btn-arcade:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #9f6a11;
+}
+
+.btn-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: btnSweep 3.2s infinite;
+  pointer-events: none;
+}
+
+@keyframes btnSweep {
+  0%, 62% { transform: translateX(-120%); }
+  100% { transform: translateX(130%); }
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text);
+  border: 1px solid rgba(173, 229, 196, 0.22);
+  box-shadow: none;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.btn-claimed {
+  background: rgba(103, 232, 194, 0.14);
+  color: var(--mint);
+  border: 1px solid rgba(103, 232, 194, 0.35);
+}
+
+.btn-locked {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--muted);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.btn-sm {
+  padding: 9px 15px;
+  font-size: 0.85rem;
+  border-radius: 12px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(173, 229, 196, 0.22);
+  color: var(--text);
+  font-size: 1.05rem;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  text-decoration: none;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.icon-btn.is-muted {
+  opacity: 0.6;
+}
+
+.icon-btn.is-spinning {
+  animation: iconSpin 0.7s linear infinite;
+}
+
+@keyframes iconSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Item Artwork & Rarity Auras */
+.item-art {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.item-art img,
+.item-art .svg-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
+}
+
+.item-art--xs { width: 32px; height: 32px; border-radius: 9px; padding: 4px; }
+.item-art--sm { width: 44px; height: 44px; border-radius: 12px; padding: 5px; }
+.item-art--md { width: 60px; height: 60px; border-radius: 16px; padding: 7px; }
+.item-art--lg { width: 78px; height: 78px; border-radius: 20px; padding: 9px; }
+.item-art--xl { width: 112px; height: 112px; border-radius: 28px; padding: 12px; }
+
+.item-art.rarity--legendary {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 220, 137, 0.34), rgba(203, 250, 138, 0.1));
+  border-color: rgba(255, 220, 137, 0.65);
+  box-shadow: 0 0 18px rgba(255, 220, 137, 0.22);
+}
+
+.item-art.rarity--rare {
+  background: radial-gradient(circle at 50% 40%, rgba(103, 232, 194, 0.26), rgba(255, 255, 255, 0.04));
+  border-color: rgba(103, 232, 194, 0.48);
+}
+
+.item-art.rarity--uncommon {
+  background: radial-gradient(circle at 50% 40%, rgba(203, 250, 138, 0.24), rgba(255, 255, 255, 0.04));
+  border-color: rgba(203, 250, 138, 0.4);
+}
+
+.item-art--empty {
+  background: rgba(217, 232, 211, 0.12);
+  border-color: rgba(185, 208, 179, 0.35);
+}
+
+/* Lobby Page */
+.topbar,
+.lobby-main,
+.footer {
+  position: relative;
+  z-index: 2;
+  max-width: 1040px;
+  margin: auto;
+  padding: 20px 24px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  font-size: 0.95rem;
+}
+
+.brand-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: rgba(203, 250, 138, 0.16);
+  border: 1px solid rgba(203, 250, 138, 0.35);
+}
+
+.tag {
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border: 1px solid rgba(155, 215, 181, 0.35);
+  border-radius: 999px;
+  color: #cff0dc;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.lobby-hero {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  align-items: center;
+  gap: 24px;
+  padding: 28px 32px;
+  border-radius: 28px;
+  border: 1px solid var(--border);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(14, 52, 40, 0.55));
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(12px);
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--lime);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.lobby-hero h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.08;
+  margin: 12px 0;
+}
+
+.intro {
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 540px;
+  margin: 0 0 20px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lobby-hero-art {
+  display: grid;
+  place-items: center;
+}
+
+.terrarium-dome {
+  width: min(210px, 100%);
+  animation: gentleBob 4.5s ease-in-out infinite;
+}
+
+@keyframes gentleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.lobby-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 24px;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(9, 34, 27, 0.72));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3), border-color 0.2s, box-shadow 0.2s;
+}
+
+.lobby-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--border-bright);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.36);
+}
+
+.lobby-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lobby-icon {
+  font-size: 2.3rem;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+}
+
+.lobby-badge {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(203, 250, 138, 0.14);
+  color: var(--lime);
+  border: 1px solid rgba(203, 250, 138, 0.3);
+}
+
+.lobby-title {
+  margin: 4px 0 0;
+  font-size: 1.3rem;
+}
+
+.lobby-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.lobby-preview {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lobby-cta {
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.tech-drawer {
+  margin-top: 28px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.tech-drawer summary {
+  cursor: pointer;
+  color: var(--lime);
+  font-weight: 700;
+}
+
+.footer {
+  text-align: center;
+  color: rgba(186, 217, 199, 0.7);
+  font-size: 0.82rem;
+  padding-bottom: 32px;
+}
+
+/* Support KICH_BAN.html cleanly */
+.panel {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 22px;
+  margin: 18px 0;
+  line-height: 1.65;
+}
+
+main {
+  position: relative;
+  z-index: 2;
+  max-width: 1040px;
+  margin: auto;
+  padding: 16px 24px;
+}
+
+header:not(.game-topbar):not(.topbar) {
+  max-width: 1040px;
+  margin: auto;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header:not(.game-topbar):not(.topbar) a {
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: 0.06em;
+}
+
+/* Game Shell */
+.game-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 14px 18px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(180deg, rgba(7, 29, 23, 0.95) 70%, rgba(7, 29, 23, 0) 100%);
+  backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.topbar-title-wrap {
+  min-width: 0;
+}
+
+.topbar-title-wrap h1 {
+  margin: 2px 0 0;
+  font-size: 1.25rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.mode-pill {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(103, 232, 194, 0.18);
+  color: var(--mint);
+  border: 1px solid rgba(103, 232, 194, 0.35);
+}
+
+.mode-pill.is-demo {
+  background: rgba(255, 220, 137, 0.18);
+  color: var(--gold);
+  border-color: rgba(255, 220, 137, 0.45);
+}
+
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.game-main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 6px 18px 40px;
+}
+
+.notice-pill {
+  min-height: 28px;
+  margin: 0 auto 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid transparent;
+  opacity: 0;
+  transition: opacity 0.2s, color 0.2s;
+}
+
+.notice-pill.is-visible {
+  opacity: 1;
+}
+
+.notice-success {
+  color: var(--lime);
+  background: rgba(203, 250, 138, 0.12);
+  border-color: rgba(203, 250, 138, 0.28);
+}
+
+.notice-error {
+  color: #ffb8a8;
+  background: rgba(255, 110, 82, 0.16);
+  border-color: rgba(255, 140, 117, 0.36);
+}
+
+.notice-pending {
+  color: var(--gold);
+}
+
+.notice-info {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(173, 229, 196, 0.2);
+}
+
+.game-stage {
+  border-radius: 28px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  background: linear-gradient(165deg, rgba(22, 74, 57, 0.56), rgba(9, 32, 25, 0.88));
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+}
+
+.stage-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  margin-bottom: 16px;
+}
+
+.hud-pill {
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text);
+}
+
+/* Auth Gate */
+.auth-gate {
+  text-align: center;
+  padding: 36px 16px;
+}
+
+.auth-gate-icon {
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+.auth-gate p {
+  color: var(--muted);
+  max-width: 400px;
+  margin: 8px auto 20px;
+  line-height: 1.55;
+}
+
+/* ========================
+   GAME 1: SLOT 777
+   ======================== */
+.spin-pips {
+  display: flex;
+  gap: 8px;
+}
+
+.spin-pip {
+  width: 24px;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.25s;
+}
+
+.spin-pip.is-active {
+  background: linear-gradient(90deg, #ffdc89, #cbfa8a);
+  box-shadow: 0 0 10px rgba(255, 220, 137, 0.55);
+  border-color: #fff3c4;
+}
+
+.slot-machine {
+  position: relative;
+  border-radius: 24px;
+  padding: 16px 16px 20px;
+  background: linear-gradient(180deg, #275e49 0%, #163d2f 42%, #0e2a20 100%);
+  border: 2px solid #8acb9e55;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.18);
+}
+
+.slot-machine.is-jackpot {
+  border-color: var(--gold);
+  box-shadow: 0 0 36px rgba(255, 220, 137, 0.35), 0 16px 32px rgba(0, 0, 0, 0.45);
+}
+
+.slot-marquee {
+  text-align: center;
+  padding: 10px 12px 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #102a21, #194234);
+  border: 1.5px solid rgba(255, 220, 137, 0.45);
+  margin-bottom: 14px;
+}
+
+.marquee-bulbs {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px 6px;
+}
+
+.bulb {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6f623c;
+  animation: bulbChase 1.8s infinite;
+  animation-delay: calc(var(--i) * 0.14s);
+}
+
+.slot-machine.is-spinning .bulb {
+  animation-duration: 0.45s;
+}
+
+.slot-machine.is-jackpot .bulb {
+  animation: bulbWin 0.35s infinite alternate;
+}
+
+@keyframes bulbChase {
+  0%, 60%, 100% { background: #685a39; box-shadow: none; }
+  30% { background: #ffe49e; box-shadow: 0 0 8px #ffdc89; }
+}
+
+@keyframes bulbWin {
+  from { background: #ffdc89; box-shadow: 0 0 10px #ffdc89; }
+  to { background: #cbfa8a; box-shadow: 0 0 12px #cbfa8a; }
+}
+
+.marquee-sign {
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  text-shadow: 0 2px 8px rgba(255, 220, 137, 0.35);
+}
+
+.slot-drum-frame {
+  position: relative;
+  padding: 10px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #0b2019, #133126);
+  border: 2px solid rgba(255, 220, 137, 0.32);
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.55);
+}
+
+.slot-reels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.slot-reel-viewport {
+  position: relative;
+  height: 112px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #cedfc7 0%, #f5fced 28%, #f8fff2 50%, #f5fced 72%, #c7dbc0 100%);
+  box-shadow: inset 0 10px 14px rgba(10, 35, 25, 0.28), inset 0 -10px 14px rgba(10, 35, 25, 0.28);
+  border: 1.5px solid #9dc9a9;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.slot-reel-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.35) 0%, transparent 40%, rgba(255, 255, 255, 0.1) 100%);
+  pointer-events: none;
+}
+
+.slot-reel-viewport.is-blur .slot-reel-strip {
+  filter: blur(1.2px);
+}
+
+.slot-reel-viewport.is-suspense {
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(255, 220, 137, 0.75), inset 0 8px 12px rgba(217, 155, 38, 0.25);
+  animation: suspensePulse 0.35s infinite alternate;
+}
+
+@keyframes suspensePulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.03); }
+}
+
+.slot-reel-viewport.is-landed {
+  animation: reelLand 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+@keyframes reelLand {
+  0% { transform: translateY(4px) scale(0.98); }
+  60% { transform: translateY(-2px) scale(1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.slot-reel-strip {
+  will-change: transform;
+}
+
+.slot-cell {
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.slot-cell .item-art {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.slot-payline {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.payline-arrow {
+  color: var(--gold);
+  font-size: 0.75rem;
+  text-shadow: 0 0 8px rgba(255, 220, 137, 0.8);
+}
+
+.payline-beam {
+  flex: 1;
+  height: 2px;
+  margin: 0 4px;
+  background: linear-gradient(90deg, rgba(255, 220, 137, 0.5), rgba(255, 220, 137, 0.08) 20%, rgba(255, 220, 137, 0.08) 80%, rgba(255, 220, 137, 0.5));
+}
+
+.slot-machine.is-jackpot .slot-payline {
+  opacity: 1;
+}
+
+.slot-machine.is-jackpot .payline-beam {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  box-shadow: 0 0 12px var(--gold);
+}
+
+/* Mechanical side lever */
+.slot-lever {
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 76px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lever-shaft {
+  width: 6px;
+  height: 46px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #b6c4ba, #eef5ef, #7e8e84);
+  transform-origin: bottom center;
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.lever-knob {
+  position: absolute;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd5c2, #e55c3c 70%, #8f2d18);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.slot-lever.is-pulled .lever-knob {
+  transform: translateY(36px) scale(0.95);
+}
+
+.slot-lever.is-pulled .lever-shaft {
+  transform: scaleY(0.35);
+}
+
+.slot-banner {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.26);
+  color: var(--muted);
+}
+
+.slot-banner.is-win {
+  background: rgba(255, 220, 137, 0.2);
+  color: var(--gold);
+  border: 1px solid rgba(255, 220, 137, 0.5);
+}
+
+.slot-banner.is-miss {
+  color: #d6e8dc;
+}
+
+.slot-spin-btn {
+  width: 100%;
+  font-size: 1.05rem;
+  padding: 15px 24px;
+}
+
+.slot-legend {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.legend-title {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ========================
+   GAME 2: MATCH 9 (3D CARDS)
+   ======================== */
+.attempt-pips {
+  display: flex;
+  gap: 6px;
+}
+
+.attempt-pip {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 0.28;
+  filter: grayscale(1);
+  transition: all 0.25s;
+}
+
+.attempt-pip.is-active {
+  opacity: 1;
+  filter: none;
+  background: rgba(203, 250, 138, 0.16);
+  border: 1px solid rgba(203, 250, 138, 0.45);
+  box-shadow: 0 0 10px rgba(203, 250, 138, 0.25);
+}
+
+.match-tray {
+  position: relative;
+  padding: 14px;
+  border-radius: 24px;
+  background: linear-gradient(170deg, #1b4b38, #0f2d21);
+  border: 2px solid rgba(154, 217, 178, 0.26);
+  box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.match-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  perspective: 950px;
+}
+
+.leaf-card {
+  position: relative;
+  aspect-ratio: 1 / 1.05;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  perspective: 900px;
+}
+
+.leaf-card:hover:not(:disabled) .leaf-card-front {
+  transform: translateY(-2px);
+  border-color: var(--border-bright);
+}
+
+.leaf-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.52s cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+
+.leaf-card.is-open .leaf-card-inner {
+  transform: rotateY(180deg);
+}
+
+.leaf-card-front,
+.leaf-card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px;
+}
+
+.leaf-card-front {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(203, 250, 138, 0.16), transparent 60%),
+    linear-gradient(155deg, #27684f 0%, #174534 100%);
+  border: 1.5px solid rgba(173, 232, 192, 0.34);
+  box-shadow: 0 5px 0 #0d2b20, 0 8px 16px rgba(0, 0, 0, 0.28);
+  transition: transform 0.18s, border-color 0.18s;
+}
+
+.leaf-card-front .svg-art {
+  width: 52%;
+  height: 52%;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));
+}
+
+.leaf-card-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(180deg, #f4fced 0%, #dfeed4 100%);
+  color: #143629;
+  border: 2px solid #b5d9a5;
+  box-shadow: 0 5px 0 #7da375, 0 10px 20px rgba(0, 0, 0, 0.24);
+}
+
+.leaf-card-back .item-art {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.tile-caption {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #214938;
+  line-height: 1.15;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaf-card.is-matched .leaf-card-back {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #fffbe6 0%, #fef0be 100%);
+  box-shadow: 0 0 24px rgba(255, 220, 137, 0.7), 0 5px 0 #c99732;
+  animation: matchPop 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+@keyframes matchPop {
+  0% { transform: rotateY(180deg) scale(1); }
+  50% { transform: rotateY(180deg) scale(1.08); }
+  100% { transform: rotateY(180deg) scale(1); }
+}
+
+.leaf-card.is-mismatch {
+  animation: cardShake 0.42s ease;
+}
+
+.leaf-card.is-mismatch .leaf-card-back {
+  border-color: var(--coral);
+}
+
+@keyframes cardShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-2deg); }
+  45% { transform: translateX(6px) rotate(2deg); }
+  70% { transform: translateX(-4px); }
+}
+
+.leaf-card.is-dealing {
+  animation: cardDeal 0.38s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+  animation-delay: var(--deal-delay, 0ms);
+}
+
+@keyframes cardDeal {
+  from { opacity: 0; transform: scale(0.76) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.match-start-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: rgba(7, 29, 22, 0.72);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  transition: opacity 0.28s, visibility 0.28s;
+}
+
+.match-start-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.match-start-card {
+  text-align: center;
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: rgba(16, 48, 37, 0.94);
+  border: 1.5px solid rgba(203, 250, 138, 0.42);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.match-start-sub {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.match-hint {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--lime);
+}
+
+/* ========================
+   GAME 3 & 4: MILESTONES (OXYGEN & LEVEL)
+   ======================== */
+.bio-hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(164, 232, 192, 0.2);
+  margin-bottom: 18px;
+}
+
+.bio-tank {
+  width: 122px;
+  height: 138px;
+}
+
+.bio-glass {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 56px 56px 26px 26px;
+  border: 2.5px solid rgba(156, 240, 219, 0.55);
+  background: rgba(8, 32, 28, 0.72);
+  overflow: hidden;
+  box-shadow: inset 0 0 20px rgba(103, 232, 194, 0.2), 0 10px 24px rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+}
+
+.bio-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12%;
+  background: linear-gradient(180deg, rgba(103, 232, 194, 0.85), rgba(30, 148, 128, 0.92));
+  transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bio-wave {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 200%;
+  height: 14px;
+  fill: rgba(103, 232, 194, 0.85);
+  animation: waveSlide 3.4s linear infinite;
+}
+
+@keyframes waveSlide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.bio-bubbles span {
+  position: absolute;
+  bottom: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  animation: bubbleRise 2.8s infinite ease-in;
+}
+
+.bio-bubbles span:nth-child(1) { left: 22%; animation-delay: 0s; }
+.bio-bubbles span:nth-child(2) { left: 45%; width: 5px; height: 5px; animation-delay: 0.7s; }
+.bio-bubbles span:nth-child(3) { left: 68%; animation-delay: 1.3s; }
+.bio-bubbles span:nth-child(4) { left: 34%; width: 4px; height: 4px; animation-delay: 1.9s; }
+.bio-bubbles span:nth-child(5) { left: 58%; width: 6px; height: 6px; animation-delay: 2.3s; }
+
+@keyframes bubbleRise {
+  0% { transform: translateY(0) scale(0.7); opacity: 0; }
+  25% { opacity: 0.8; }
+  100% { transform: translateY(-108px) scale(1.1); opacity: 0; }
+}
+
+.bio-shine {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  width: 14px;
+  height: 58px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), transparent);
+  pointer-events: none;
+}
+
+.bio-readout {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+}
+
+.bio-o2-tag {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #dcfff5;
+}
+
+.bio-counter {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #ffffff;
+  margin: 2px 0;
+}
+
+.bio-max {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.bio-meta-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.bio-meta-desc {
+  margin: 6px 0 12px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.energy-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.energy-bar-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #67e8c2, #cbfa8a);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.energy-bar-fill.level-fill {
+  background: linear-gradient(90deg, #cbfa8a, #ffdc89);
+}
+
+.energy-bar-label {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--lime);
+}
+
+/* Level Crest */
+.level-crest {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+}
+
+.level-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-bg {
+  fill: rgba(11, 35, 26, 0.8);
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 9;
+}
+
+.ring-fg {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.level-shield {
+  position: absolute;
+  text-align: center;
+}
+
+.lv-prefix {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.lv-num {
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.rank-badge {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(203, 250, 138, 0.16);
+  color: var(--lime);
+  border: 1px solid rgba(203, 250, 138, 0.32);
+}
+
+/* Milestone Cards */
+.milestone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.milestone-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  transition: transform 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.milestone-card.is-ready {
+  background: linear-gradient(135deg, rgba(203, 250, 138, 0.14), rgba(255, 220, 137, 0.12));
+  border-color: rgba(255, 220, 137, 0.58);
+  box-shadow: 0 8px 24px rgba(255, 220, 137, 0.14);
+}
+
+.milestone-card.is-claimed {
+  background: rgba(103, 232, 194, 0.07);
+  border-color: rgba(103, 232, 194, 0.28);
+}
+
+.milestone-card.is-locked {
+  opacity: 0.85;
+}
+
+.milestone-node {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--muted);
+}
+
+.milestone-card.is-ready .milestone-node {
+  background: var(--gold);
+  color: #362304;
+}
+
+.milestone-card.is-claimed .milestone-node {
+  background: rgba(103, 232, 194, 0.24);
+  color: var(--mint);
+}
+
+.milestone-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.milestone-target {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.milestone-reward {
+  font-size: 0.96rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.milestone-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.mini-meter {
+  margin-top: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.mini-meter-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--lime);
+}
+
+.milestone-btn {
+  padding: 11px 16px;
+  font-size: 0.88rem;
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+
+/* ========================
+   GAME 5: DAILY 7 DAYS
+   ======================== */
+.streak-pips {
+  display: flex;
+  gap: 5px;
+}
+
+.streak-pip {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.streak-pip.is-done {
+  background: rgba(103, 232, 194, 0.24);
+  color: var(--mint);
+  border-color: rgba(103, 232, 194, 0.48);
+}
+
+.streak-pip.is-today {
+  background: var(--gold);
+  color: #352304;
+  border-color: #fff3c4;
+  box-shadow: 0 0 10px rgba(255, 220, 137, 0.65);
+}
+
+.daily-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.day-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 12px 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.day-card--grand {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  text-align: left;
+  padding: 14px 18px;
+  gap: 16px;
+  background: linear-gradient(135deg, rgba(255, 220, 137, 0.14), rgba(203, 250, 138, 0.1));
+  border-color: rgba(255, 220, 137, 0.35);
+}
+
+.day-card--grand .day-card-top {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: auto;
+  gap: 8px;
+}
+
+.day-card-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.day-label {
+  color: var(--muted);
+}
+
+.day-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.day-card.is-today {
+  background: linear-gradient(160deg, rgba(255, 220, 137, 0.22), rgba(203, 250, 138, 0.12));
+  border-color: var(--gold);
+  box-shadow: 0 0 22px rgba(255, 220, 137, 0.25);
+  animation: todayGlow 2s infinite alternate;
+}
+
+.day-card.is-today .day-tag {
+  background: var(--gold);
+  color: #352304;
+}
+
+@keyframes todayGlow {
+  from { box-shadow: 0 0 14px rgba(255, 220, 137, 0.18); }
+  to { box-shadow: 0 0 24px rgba(255, 220, 137, 0.42); }
+}
+
+.day-card.is-done {
+  background: rgba(103, 232, 194, 0.08);
+  border-color: rgba(103, 232, 194, 0.28);
+}
+
+.day-card.is-done .day-art,
+.day-card.is-done .day-reward {
+  opacity: 0.55;
+}
+
+.day-reward {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.day-stamp {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--mint);
+  background: rgba(8, 34, 27, 0.9);
+  color: var(--mint);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+
+.day-card.is-done .day-stamp {
+  display: block;
+}
+
+.day-stamp.is-stamping {
+  animation: stampSlam 0.36s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+
+@keyframes stampSlam {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-24deg) scale(2.1); }
+  100% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+}
+
+.daily-cta {
+  width: 100%;
+  padding: 15px 22px;
+  font-size: 1rem;
+}
+
+.daily-note {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ========================
+   PENDING & WALLET
+   ======================== */
+.pending-wrap:empty {
+  display: none;
+}
+
+.pending-card {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, rgba(255, 220, 137, 0.2), rgba(203, 250, 138, 0.14));
+  border: 1.5px solid rgba(255, 220, 137, 0.6);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+}
+
+.pending-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pending-eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.pending-name {
+  display: block;
+  font-size: 0.98rem;
+  margin-top: 2px;
+}
+
+.pending-btn {
+  padding: 10px 16px;
+  font-size: 0.88rem;
+}
+
+.wallet-bar {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.25s;
+}
+
+.wallet-bar.is-pop {
+  animation: walletPop 0.36s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes walletPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.03); border-color: var(--gold); }
+  100% { transform: scale(1); }
+}
+
+.wallet-empty,
+.wallet-title {
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.wallet-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wallet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: rgba(203, 250, 138, 0.12);
+  border: 1px solid rgba(203, 250, 138, 0.3);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.wallet-chip .item-art--sm {
+  width: 40px;
+  height: 40px;
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.wallet-more-btn {
+  margin-left: auto;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+}
+
+.wallet-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.wallet-history-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.wallet-history-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.wallet-history-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.wallet-history-time {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.game-footer-actions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ========================
+   MODALS
+   ======================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(4, 16, 12, 0.76);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+
+.modal-backdrop.is-visible {
+  opacity: 1;
+}
+
+.modal-card {
+  width: min(420px, 100%);
+  padding: 26px 24px 22px;
+  border-radius: 26px;
+  background: linear-gradient(165deg, #164434, #0b241b);
+  border: 1.5px solid rgba(203, 250, 138, 0.45);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  transform: scale(0.92) translateY(12px);
+  transition: transform 0.28s cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+
+.modal-backdrop.is-visible .modal-card {
+  transform: scale(1) translateY(0);
+}
+
+.modal-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 220, 137, 0.2);
+  color: var(--gold);
+  border: 1px solid rgba(255, 220, 137, 0.45);
+}
+
+.modal-title {
+  margin: 10px 0 14px;
+  font-size: 1.35rem;
+}
+
+.rules-modal-body {
+  text-align: left;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.rules-lead {
+  color: var(--text);
+  font-weight: 700;
+  margin-top: 0;
+}
+
+.demo-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 220, 137, 0.14);
+  color: var(--gold);
+  font-size: 0.82rem;
+}
+
+.reward-modal-body {
+  padding: 8px 0 4px;
+}
+
+.reward-sunburst {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+}
+
+.sunburst-rays {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 220, 137, 0.24) 0deg 14deg,
+    transparent 14deg 28deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+  animation: spinSlow 10s linear infinite;
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+.reward-modal-name {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--lime);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .lobby-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 24px 20px;
+  }
+  .hero-actions {
+    justify-content: center;
+  }
+  .lobby-hero-art {
+    order: -1;
+  }
+  .terrarium-dome {
+    width: 150px;
+  }
+  .slot-lever {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .topbar,
+  .lobby-main,
+  .footer {
+    padding: 16px;
+  }
+  .game-topbar {
+    padding: 12px 14px 8px;
+  }
+  .game-main {
+    padding: 4px 14px 32px;
+  }
+  .game-stage {
+    padding: 14px;
+    border-radius: 22px;
+  }
+  .bio-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .daily-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .monthly-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .milestone-card {
+    flex-wrap: wrap;
+  }
+  .milestone-btn {
+    width: 100%;
+  }
+}
+
+/* ========================
+   MONTHLY 30-DAY CHECK-IN
+   ======================== */
+.item-art.rarity--epic {
+  background: radial-gradient(circle at 50% 40%, rgba(182, 144, 255, 0.34), rgba(255, 255, 255, 0.05));
+  border-color: rgba(182, 144, 255, 0.62);
+  box-shadow: 0 0 14px rgba(182, 144, 255, 0.22);
+}
+
+.monthly-hud {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hud-pill--accent {
+  background: rgba(203, 250, 138, 0.16);
+  border-color: rgba(203, 250, 138, 0.45);
+  color: var(--lime);
+}
+
+.monthly-vip-banner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 220, 137, 0.18), rgba(203, 250, 138, 0.1));
+  border: 1.5px solid rgba(255, 220, 137, 0.45);
+  color: var(--text);
+}
+
+.monthly-vip-banner.is-active {
+  background: linear-gradient(135deg, rgba(103, 232, 194, 0.22), rgba(255, 220, 137, 0.18));
+  border-color: rgba(255, 220, 137, 0.72);
+}
+
+.vip-banner-title {
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+.vip-banner-sub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.monthly-rarity-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.rarity-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--muted);
+}
+
+.rarity-chip-tier {
+  font-weight: 900;
+}
+
+.rarity-chip--common .rarity-chip-tier { color: #d8efe0; }
+.rarity-chip--uncommon .rarity-chip-tier { color: var(--lime); }
+.rarity-chip--rare .rarity-chip-tier { color: var(--mint); }
+.rarity-chip--epic .rarity-chip-tier { color: #c7a6ff; }
+.rarity-chip--legendary .rarity-chip-tier { color: var(--gold); }
+
+.monthly-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 640px) {
+  .monthly-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.monthly-card {
+  padding: 10px 7px;
+  gap: 6px;
+  border-radius: 16px;
+}
+
+.monthly-card .day-card-top {
+  font-size: 0.65rem;
+}
+
+.monthly-card .day-tag {
+  font-size: 0.58rem;
+  padding: 2px 5px;
+}
+
+.monthly-card .day-reward {
+  font-size: 0.7rem;
+}
+
+.monthly-card--milestone {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.monthly-card.rarity-border--rare {
+  border-color: rgba(103, 232, 194, 0.35);
+}
+
+.monthly-card.rarity-border--epic {
+  border-color: rgba(182, 144, 255, 0.45);
+}
+
+.monthly-card.rarity-border--legendary {
+  border-color: rgba(255, 220, 137, 0.5);
+}
+
+.monthly-card-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.monthly-card--grand .monthly-card-info {
+  align-items: flex-start;
+}
+
+.monthly-vip-tag,
+.monthly-milestone-tag {
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.monthly-vip-tag {
+  background: rgba(255, 220, 137, 0.22);
+  color: var(--gold);
+}
+
+.monthly-milestone-tag {
+  background: rgba(103, 232, 194, 0.16);
+  color: var(--mint);
+}
+
+/* Harvest Event */
+.harvest-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.harvest-header {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+
+.harvest-title {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.harvest-desc {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.harvest-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+.harvest-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
+}
+
+.harvest-slot.is-ready {
+  border-color: rgba(103, 232, 194, 0.5);
+  background: rgba(103, 232, 194, 0.08);
+}
+
+.harvest-slot.is-done {
+  border-color: rgba(203, 250, 138, 0.45);
+  background: rgba(203, 250, 138, 0.08);
+}
+
+.harvest-slot-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.harvest-slot-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.harvest-slot.is-done .harvest-slot-badge {
+  background: rgba(103, 232, 194, 0.22);
+  color: var(--mint);
+}
+
+.harvest-slot-name {
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.harvest-slot-garden {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.harvest-slot-btn {
+  width: 100%;
+  margin-top: auto;
+}
+
+.harvest-reward-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.harvest-reward-box.is-complete {
+  border-color: rgba(255, 220, 137, 0.65);
+  background: rgba(255, 220, 137, 0.1);
+}
+
+.harvest-reward-title {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.harvest-reward-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.harvest-reward-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.harvest-confirm-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.harvest-confirm-lead {
+  margin: 0;
+  font-weight: 700;
+}
+
+.harvest-confirm-meta {
+  margin: 0;
+  font-size: 0.82rem;
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+[data-event="sand"] #play {
+  max-width: 490px;
+  margin: auto;
+  padding: 14px;
+}
+.sand-hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.sand-hud progress { flex: 1; min-width: 0; width: 0; accent-color: #bcf380; }
+.sand-hud button { padding: 8px 12px; }
+.sand-hud + canvas {
+  display: block;
+  width: 100%;
+  border: 6px solid #cd8950;
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: #102925;
+  box-shadow: 0 -2px #ffdb91;
+}
+.sand-belt {
+  position: relative;
+  height: 58px;
+  margin-top: 12px;
+  background: repeating-linear-gradient(110deg,#273c3d 0 13px,#152728 14px 17px);
+  border-block: 4px solid #e5ae60;
+  border-radius: 9px;
+}
+.sand-tray {
+  display: grid;
+  grid-template-columns: repeat(6,1fr);
+  gap: 6px;
+  background: #efce8e;
+  padding: 8px;
+  border-radius: 16px;
+}
+.sand-tray > div {
+  height: clamp(42px, 6vh, 55px);
+  border-radius: 10px;
+  background: #d8ad66;
+  box-shadow: inset 0 3px 3px #78462d40;
+}
+.sand-bin {
+  display: block;
+  position: relative;
+  cursor: pointer;
+  touch-action: manipulation;
+  width: 100%;
+  height: 100%;
+  padding: 7px 0 0;
+  border: 2px solid #503326;
+  border-radius: 7px 7px 12px 12px;
+  background: var(--paint);
+  color: white;
+  font: 900 15px system-ui;
+  text-shadow: -1px -1px #342822, 1px -1px #342822, -1px 1px #342822, 1px 1px #342822;
+  box-shadow: inset 0 -5px #0002, inset 3px 0 #fff4;
+}
+.sand-bin::before {
+  content: '';
+  position: absolute;
+  inset: 2px 6% auto;
+  height: 17%;
+  background: #25182069;
+  border-radius: 6px;
+  box-shadow: 0 2px #fff7;
+}
+.sand-bin.chosen { outline: 3px solid white; transform: translateY(-4px); }
+.sand-belt .sand-bin {
+  position: absolute;
+  width: 15%;
+  height: 46px;
+  top: 2px;
+  /* RAF drives position. Never tween the offscreen jump between laps. */
+  transition: none;
+  will-change: transform;
+}
+.sand-belt i {
+  position: absolute;
+  width: 1.5px;
+  height: 1.5px;
+  box-shadow: -2px 2px currentColor, 2px -1px currentColor, 1px 3px currentColor;
+  border-radius: 50%;
+  top: -19px;
+  pointer-events: none;
+  animation: sand-flow .15s ease-in forwards;
+}
+@keyframes sand-flow { to { transform: translate(var(--drift),24px) scale(.65); opacity: 0; } }
+.sand-hint { text-align: center; font-size: 13px; margin: 10px 0; color: #ffedbf; }
+.sand-tray .sand-bin:not(.ready):not(.chosen) { opacity: .64; }
+.sand-tray .sand-bin.ready:not(.chosen) { outline: 2px solid #fffbd9; }
+.sand-caption { display:block; margin-bottom:6px; color:#ffe3a0; font-size:14px; }
+.sand-belt {
+  background: repeating-linear-gradient(110deg,#405757 0 13px,#152728 14px 17px);
+  container-type: inline-size;
+  clip-path: inset(-22px 0 0);
+  background-size: 14.5% 100%;
+  animation: sand-conveyor var(--lap, 2970ms) linear infinite;
+}
+@keyframes sand-conveyor { to { background-position: 135.672515% 0; } }
+[data-event="sand"] #play { position: relative; }
+.sand-bin.sand-return, .sand-bin.sand-full {
+  pointer-events: none;
+  cursor: default;
+  display: grid;
+  place-items: center;
+}
+.sand-bin.sand-return {
+  position: absolute;
+  z-index: 5;
+  transform-origin: top left;
+  filter: drop-shadow(0 5px 4px #24190455);
+}
+.sand-bin.sand-full { opacity: .72; font-size: 20px; }
+.sand-tray .sand-target { outline: 2px dashed #fff2ba; outline-offset: -3px; }
+
+#play.sand-mapping > :not(.sand-map), .sand-map[hidden] { display:none; }
+.sand-map-header { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.sand-map-header select {
+  min-width:0; padding:9px; color:#fff4ce; background:#174438; font:bold 15px system-ui;
+  border:1px solid #ffffff35; border-radius:12px; text-align:center;
+}
+.sand-map-header span { font:bold 13px system-ui; color:#ffedbf; }
+.sand-map-header .btn { font-size:14px; padding:12px; }
+.sand-land {
+  position:relative; width:100%; max-width:380px; margin:12px auto;
+  aspect-ratio:4/5; border-radius:20px; overflow:hidden; isolation:isolate;
+}
+.sand-land svg { display:block; width:100%; }
+.sand-land .sand-stop {
+  position:absolute; transform:translate(-50%,-50%); width:16%; aspect-ratio:1;
+  padding:0; border:3px solid #fff3ca; border-radius:50%;
+  font:900 clamp(13px,4vw,17px) system-ui; color:#fff; background:#198866;
+  box-shadow:0 4px #166248,0 7px 8px #15362145,inset 0 3px #ffffff50;
+}
+.sand-stop.done::after, .sand-stop.locked::after {
+  position:absolute; right:-5px; top:-6px; font-size:13px;
+}
+.sand-stop.done::after { content:'✓'; background:#fff3ca; color:#176b50; border-radius:50%; width:18px; }
+.sand-stop.locked::after { content:'🔒'; }
+.sand-stop.locked:disabled { opacity:1; background:#61747a; box-shadow:0 4px #384f56; color:#f2f7fa; }
+.sand-stop.current { background:#ffcc53; color:#603111; box-shadow:0 4px #b66d29,0 0 0 7px #fff8; }
+.sand-stop.current::before { content:'▼'; position:absolute; top:-25px; left:0; width:100%; color:#87401d; }
+.sand-map-open { float:right; margin-top:-4px; padding:5px 10px; }
+.sand-caption { min-height:30px; }
+.sand-stop.available { background:#25779d; box-shadow:0 4px #155375; }
+.sand-prize { padding:9px; margin:8px 0; font-size:13px; text-align:center; color:#ffecab; background:#102925; border-radius:12px; }
+
+</style>
+</head>
+<body class="page-game theme-emerald">
+  <header class="game-topbar">
+    <div class="topbar-left">
+      <a class="icon-btn" id="backBtn" href="../index.html" aria-label="Về sảnh">←</a>
+      <div class="topbar-title-wrap">
+        <span class="mode-pill" id="modeBadge">SỰ KIỆN</span>
+        <h1 id="title">Tranh cát</h1>
+        <p class="topbar-sub" id="subtitle"></p>
+      </div>
+    </div>
+    <div class="topbar-tools">
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Âm thanh">🔊</button>
+      <button class="icon-btn" id="rulesBtn" type="button" aria-label="Thể lệ">?</button>
+      <button class="icon-btn" id="refresh" type="button" aria-label="Đồng bộ">↻</button>
+    </div>
+  </header>
+
+  <main class="game-main" data-event="sand">
+    <div class="notice-pill" role="status" aria-live="polite" id="notice"></div>
+    <section class="game-stage" id="play"></section>
+    <section class="pending-wrap" id="rewards"></section>
+    <section class="wallet-bar" id="wallet"></section>
+    <div class="game-footer-actions">
+      <button class="btn btn-ghost btn-sm" id="demoReplay" type="button" hidden data-i18n>Chơi lại bản mô phỏng</button>
+      <a class="btn btn-ghost btn-sm" id="demoLink" href="sand.html?demo=1" data-i18n>Mở bản mô phỏng</a>
+    </div>
+  </main>
+
+  <script>
+    if (location.protocol === 'file:' && !location.search) globalThis.terrariumLanguage ??= 'vi';
+  </script>
+  <script id="sand-game">
+(()=>{var U=["#50cafa","#ffcf44","#fff2cd","#69403b","#ed5050","#78c944","#b47af5","#305ec6","#ff92bf","#ff8929"];function bt(a,t){let e=(h,r,l,s)=>((a-h)/l)**2+((t-r)/s)**2<=1,i=e(43,8,5,5)?1:0;(e(7,9,7,2)||e(6,7,3,3)||e(50,14,7,2))&&(i=2),t>=30+2*Math.sin(a/5)&&(i=5),t>=35&&Math.abs(a-27-3*Math.sin((t-35)/3))<t-31&&(i=1);for(let h of[6,46])a===h&&t>=29&&t<=35&&(i=3),e(h,26,5,6)&&(i=5);let n=Math.abs(a-27);return t>=18&&t<=35&&n<=11&&(i=n===11||t===35?3:2,(e(27,30,4,5)||n<=4&&t>=30)&&(i=3),(e(34,27,2,2)||e(20,27,2,2)||a===29&&t===31)&&(i=1)),e(27,21,17,17)&&t<=21&&(i=t===21||!e(27,21,16,16)?3:4,(e(23,10,3,3)||e(16,17,2,2)||e(34,14,3,3)||e(26,18,2,2))&&(i=2)),t>=34&&i===5&&(a*17+t*13)%31===0&&(i=t%2?2:4),i}var I=1e3,B=["Ngôi nhà nấm","Hải đăng","Khinh khí cầu","Hoa mặt trời","Thuyền buồm","Đỉnh tuyết"];function Ot(a,t,e,i){if(e===1)return bt(a,t);let n=(e-1)%B.length,h=Math.floor((e-1)/B.length),r=a-(22+h%11),l=Math.abs(r),s=t-(h%5-2),u=(w,H,A)=>w*w+H*H<=A*A,d=n===1||n===4,b=i>6?6+h%(i-6):4,g=n===0?bt(r+27,s):0;n&&(u(a-(h%2?8:45),t-8,5)&&(g=1),(u(a-8,t-15,3)||Math.abs(a-8)<8&&Math.abs(t-16)<2)&&(g=2),t>=28+Math.floor(2*Math.sin((a+h)/6))&&(g=d?i>7?7:3:5),n===1?(s>=12&&s<=32&&l<=3+Math.floor((s-12)/6)&&(g=s%8<4?b:2),s>=8&&s<=12&&l<=4&&(g=l===4?3:1),s>=3&&s<=8&&l<=s-3&&(g=4),s>=27&&s<=32&&l<=1&&(g=3)):n===2?((u(r,s-13,11)||s>=13&&s<=26&&l<=15-s/2)&&(g=l<3?1:l<7?b:4),s>=26&&s<=29&&l===2&&(g=3),s>=29&&s<=32&&l<=3&&(g=3)):n===3?(s>=15&&s<=33&&(l<=1||u(l-5,s-29+Math.floor(l/2),4))&&(g=5),Math.hypot(r,s-15)<11+2*Math.cos(10*Math.atan2(s-15,r))&&(g=1),u(r,s-15,6)&&(g=3)):n===4?(s>=5&&s<=27&&r===0&&(g=3),s>=6&&s<=24&&l>0&&l<(s-4)*.8&&(g=r<0?2:b),s>=26&&s<=31&&l<42-s&&(g=s===26?1:4)):(s>=5+l&&s<=32&&(g=s<14+Math.round(2*Math.cos(r))?2:r<0?3:b),s>=19+Math.abs(l-16)&&s<=33&&(g=5)));let M=4+Math.floor((e-1)/100),x=Math.round(1.5*Math.sin((a+h)/5)+Math.sin((a-h)/3));return t>=42-M+x?(Math.floor((t-42+M-x)/(e<300?3:e<700?2:1))+e+Math.floor(a/(7+h%8)))%i:g}function xt(a=1){if(!Number.isInteger(a)||a<1||a>I)throw RangeError("Invalid sand level");let t=6+Math.floor((a-1)/200),e=a<=350?4:a<=750?3:2,i=18+Math.floor((a-1)/80),n=Array(t).fill(0),h=Array.from({length:216},(s,u)=>Int8Array.from({length:168},(d,b)=>{let g=Ot(Math.floor(u/4),Math.floor(b/4),a,t);return n[g]++,g}));n.forEach((s,u)=>{if(!s)for(let d of[2+u*4,3+u*4,4+u*4]){let b=d===3+u*4?2:1;n[h[d][b]]--,h[d][b]=u,n[u]++}});let r=n.map(s=>+(s>0));for(let s=r.filter(Boolean).length;s<i;s++){let u=n.map((d,b)=>d?d/r[b]:0);r[u.indexOf(Math.max(...u))]++}let l=[];for(let s=0;s<Math.max(...r);s++)n.forEach((u,d)=>{s<r[d]&&l.push({color:d,left:Math.floor(u/r[d])+ +(s<u%r[d])})});return{columns:h,tray:l,slots:e,level:a,phase:0,moving:!1,remaining:36288}}function Ct(a){if(!a.moving)return 0;let t=0,e=a.columns,i=++a.phase;a.moving=!1;for(let n=166;n>=0;n--){let h=(i+n)%2?1:-1;for(let r=h>0?0:215;r>=0&&r<216;r+=h){let l=e[r][n];if(l<0)continue;let s=r;if(e[r][n+1]!==-1){let u=(r*13+n*7+i)%5<2?-1:1;if(e[r+u]?.[n+1]===-1)s+=u;else if(e[r-u]?.[n+1]===-1)s-=u;else continue}t++,e[s][n+1]=l,e[r][n]=-1,a.moving=!0}}return t}var kt=[0];for(let a=1;a<=12;a++)kt.push(-a,a);function Et(a,t,e){if(!t.left)return-1;for(let i of kt){let n=e+i;if(a.columns[n]?.[167]===t.color)return a.columns[n][167]=-1,a.remaining--,t.left--,a.moving=!0,n}return-1}function Mt(a,t,e){let i=-1;for(let n=0;n<16;n++){let h=Et(a,t,e);if(h<0)break;i<0&&(i=h)}return i}var F=3456;function it(a,t,e){return(a/F+t/e+17.28/250.56)%1*250.56-17.28}var ot={"Thử nhận lại":"Retry reward","Kho DEV":"DEV inventory","Tiếp tục":"Continue","Bản đồ":"Level map",Vùng:"Region","Vùng trước":"Previous region","Vùng sau":"Next region","Chọn vùng":"Choose region","Đã qua":"Cleared","Đang mở":"Available","Chưa mở":"Locked",Màn:"Level","Màn tiếp":"Next level","vị trí":"slots","1.000 màn chơi":"1,000 levels","Hoàn thành 1.000 màn!":"All 1,000 levels complete!","Hải đăng":"Lighthouse","Khinh khí cầu":"Hot air balloon","Hoa mặt trời":"Sunflower","Thuyền buồm":"Sailboat","Đỉnh tuyết":"Snowy peaks",Tím:"Purple","Lam đậm":"Deep blue",Hồng:"Pink",Cam:"Orange","Tranh cát":"Sand Art","Ngôi nhà nấm":"Mushroom Cottage","Giải đố":"Puzzle","Đưa hộp màu lên băng chuyền để hút hết tranh cát.":"Send colored bins along the belt to collect every grain of sand.","Hộp đầu tự chạy. Sau một vòng không hút được cát, hộp tự về khay. Chọn hộp cùng màu với cát ở đáy tranh. Mỗi hộp chỉ hút cát ngay phía trên khi đi qua. Số trên hộp là sức chứa còn lại. Hộp đầy tự rời băng chuyền. Chạm hộp đang chạy để thu về hoặc dùng Xếp lại để đổi chỗ hai hộp trong khay.":"The first bin starts automatically. A full lap without collecting sand returns a bin to the tray. Match bins to the bottom of the picture. Each bin collects matching sand directly above it. Numbers show remaining capacity. Full bins leave automatically. Tap a moving bin to take it back or use Rearrange to swap two bins in the tray.","Xếp lại":"Rearrange","Chọn hai hộp để đổi chỗ.":"Select two bins to swap.","Chạm hộp đang chạy để thu về.":"Tap a moving bin to take it back.","Chọn màu đang lộ ở đáy tranh.":"Choose a color exposed at the bottom.","Đã hút hết cát!":"All sand collected!","Chơi lại":"Play again",Xong:"Done","Thu về":"Recall",Đỏ:"Red",Vàng:"Yellow",Kem:"Cream",Nâu:"Brown","Xanh lá":"Green","Xanh biển":"Blue","MÔ PHỎNG":"DEMO","SỰ KIỆN":"EVENT","Bật âm thanh":"Turn sound on","Tắt âm thanh":"Turn sound off","Đang chạy chế độ mô phỏng trên trình duyệt: dữ liệu lưu tạm trong RAM và tự reset khi tải lại trang.":"Browser demo: data is stored temporarily in memory and resets when you reload the page.","Thể lệ · {0}":"Rules · {0}","Đã hiểu":"Got it","Đang đồng bộ…":"Syncing…","Chưa kết nối được. Hãy đồng bộ lại trước khi thử tiếp.":"Could not connect. Refresh before trying again.","Chúc mừng bạn trúng quà!":"Congratulations! You won a gift!","PHẦN THƯỞNG":"REWARD","Nhận vào kho":"Claim reward","Đã lưu quà vào kho mô phỏng.":"Gift saved to the demo inventory.","Đã lưu phần thưởng.":"Reward saved.","Để sau":"Later","Quà đang chờ nhận":"Ready to claim","Lịch sử nhận quà ({0})":"Reward history ({0})","KHO QUÀ":"REWARDS",Đóng:"Close","Kho quà sự kiện{0}: Chưa có quà nào — hãy chơi để nhận nhé!":"Event rewards{0}: No gifts yet — play to earn some!"," (mô phỏng)":" (demo)","Quà gần đây{0}:":"Recent rewards{0}:","Xem thêm ({0})":"View more ({0})","Xem thêm":"View more","Kết nối với Terrarium":"Connect to Terrarium","Mở sự kiện từ trong app Terrarium đã đăng nhập để tải tiến độ và nhận quà thật.":"Open this event from the Terrarium app while signed in to load your progress and claim real rewards.","Chơi thử bản mô phỏng":"Try the demo","Đang làm mới dữ liệu…":"Refreshing…","Đã làm mới bản mô phỏng!":"Demo refreshed!","Đã đồng bộ dữ liệu mới nhất!":"Latest data synced!","Sẵn sàng trải nghiệm mô phỏng":"Demo ready to play","Đã đồng bộ với app":"Synced with the app","Không thể làm mới. Vui lòng thử lại.":"Could not refresh. Please try again.","Quà bí ẩn":"Mystery gift","Hãy mở sự kiện từ app Terrarium đã đăng nhập. Hoặc chọn xem mô phỏng.":"Open this event from the Terrarium app while signed in, or try the demo.","Chơi ngay →":"Play now →","Vườn may mắn 777":"Lucky Garden 777","Quay số nhận quà hiếm":"Spin to win rare gifts","1 lượt miễn phí/ngày":"1 free spin/day","Ba biểu tượng giống nhau, một món quà bất ngờ.":"Three matching symbols, one surprise gift.","1 lượt quay miễn phí mỗi ngày. Sau khi hết lượt miễn phí, có thể dùng Oxygen để quay tiếp: Lv.1–10 tốn 500 Oxygen/lần; từ Lv.11 trở đi chi phí tăng theo cấp số nhân theo level tài khoản. Ba ô giống nhau sẽ nhận quà; kết quả khác chưa trúng.":"1 free spin every day. After using your free spin, you can spend Oxygen for extra spins: Lv.1–10 costs 500 Oxygen/spin; from Lv.11+, the cost scales exponentially with your account level. Match all three symbols to win a gift.","Lật lá tìm quà":"Leaf Match","Ghép cặp lá bí ẩn":"Match mysterious leaves","1 lượt/ngày":"1 round/day","Chỉ cần tìm được một cặp giống nhau.":"Find just one matching pair.","16 ô (4×4) gồm 4 cặp quà và 8 ô lá trống. Mỗi lượt chơi được mở tối đa 2 cặp (4 ô). Tìm được 1 cặp là kết thúc và nhận đúng quà đó. 1 lượt chơi miễn phí/ngày; hết lượt miễn phí có thể dùng Oxygen để chơi tiếp (Lv.1–10 tốn 500 O₂/lượt, từ Lv.11+ tăng theo cấp số nhân theo level tài khoản).":"16 tiles (4×4) contain 4 gift pairs and 8 empty leaves. You have 2 pair attempts (4 tiles) per round. Finding a pair ends the round and awards that gift. 1 free round per day; extra rounds cost Oxygen (Lv.1–10: 500 O₂/round, Lv.11+: scales exponentially with account level).","Hơi thở khu vườn":"Garden Breath","Tích luỹ O₂ mở mốc":"Collect O₂ to reach milestones","4 mốc quà":"4 reward milestones","Thu thập oxygen trong app, mở khóa từng món quà.":"Collect oxygen in the app to unlock each gift.","Tính tổng oxygen kiếm được từ hoạt động chơi trong thời gian sự kiện, không tính số dư và không giảm khi tiêu. Oxygen từ quà sự kiện không cộng lại vào tiến độ.":"Progress counts oxygen earned through gameplay during the event, rather than your balance. Spending oxygen does not reduce progress. Event rewards do not count toward progress.","Nhà vườn trưởng thành":"Growing Gardener","Quà thăng cấp tài khoản":"Account level rewards","3 cấp độ":"3 levels","Mỗi bước trưởng thành, thêm một phần thưởng.":"A new reward with every step of growth.","Tính level tài khoản, không phải level cây. Đã vượt mốc trước sự kiện vẫn được nhận. Mỗi mốc nhận một lần trong sự kiện.":"Based on account level. Plant levels do not count. You can claim milestones reached before the event. Each milestone can be claimed once per event.","Bảy ngày xanh":"Seven Green Days","Điểm danh tích luỹ":"Cumulative daily check-in","7 ngày quà":"7 days of gifts","Ghé vườn mỗi ngày, mang quà về nhà.":"Visit the garden each day and take a gift home.","7 lần điểm danh tích lũy trong sự kiện. Mỗi ngày chỉ nhận 1 lần, bỏ ngày không mất tiến độ. Không được nhận bù nhiều ngày cùng lúc. Ngày tính theo Asia/Ho_Chi_Minh từ backend.":"Check in 7 times during the event. Claim once per day; missing a day keeps your progress. You cannot claim multiple days at once. Days follow the backend's Asia/Ho_Chi_Minh time zone.","30 Ngày Xanh":"30 Green Days","Điểm danh 30 ngày nhận quà ngẫu nhiên":"Check in for 30 days of random gifts","30 ngày/tháng":"30 days/month","Mỗi tháng tạo mới ngẫu nhiên 30 phần thưởng: Oxygen, Đá quý, Vé, Phân bón và Xẻng theo độ quý hiếm.":"Each month brings 30 random rewards by rarity: Oxygen, Gems, Tickets, Fertilizer, and Shovels.","Mỗi tháng (Asia/Ho_Chi_Minh) hệ thống tạo ngẫu nhiên bảng 30 phần thưởng theo độ quý hiếm: Oxygen (Thường), Phân bón (Ít gặp), Xẻng (Hiếm), Đá quý (Sử thi), Vé (Huyền thoại). Sang tháng mới tự động làm mới toàn bộ 30 ngày. Thành viên VIP nhận ×2 số lượng mỗi ngày!":"Each month (Asia/Ho_Chi_Minh), 30 random rewards are generated by rarity: Oxygen (Common), Fertilizer (Uncommon), Shovels (Rare), Gems (Epic), and Tickets (Legendary). All 30 days reset with the new month. VIP members receive ×2 quantities every day!","Thu hoạch khu vườn":"Garden Harvest","Cắt cây trưởng thành lên kệ":"Harvest mature plants for the shelf","Kệ thu hoạch":"Harvest shelf","Thu hoạch cây trưởng thành (Lv.3+) trong khu vườn để hoàn thiện kệ vật phẩm và nhận trọn bộ phần thưởng.":"Harvest mature plants (Lv.3+) from your garden to fill the shelf and claim the full reward set.","Mỗi lần đặt 1 cây lên kệ, hệ thống sẽ cắt 1 cây trưởng thành (Lv.3+) cùng loại trong khu vườn của bạn về lại Lv.1. Bạn có thể tiếp tục chăm cây lớn lên để thu hoạch tiếp. Hoàn thiện tất cả ô trên kệ để nhận thưởng!":"Each plant placed on the shelf resets one matching mature plant (Lv.3+) in your garden to Lv.1. Grow it again to harvest more. Fill every shelf slot to claim your rewards!","Cây huyền thoại":"Legendary plant","Cây hiếm":"Rare plant","Lưỡi hổ":"Snake plant","Trầu bà lá xẻ":"Split-leaf philodendron","Ngũ gia bì":"Umbrella plant","Cẩm nhung":"Nerve plant","Nha đam xanh":"Green aloe vera","Chậu ống nâu rêu sẫm":"Dark moss-brown tube pot","Chậu đặc biệt":"Special pot","Chậu gốm vân đá xám nâu":"Gray-brown marbled ceramic pot","Chậu gốm hiếm":"Rare ceramic pot","Chậu đất nung viền sọc":"Striped-rim terracotta pot","Chậu gốm be chuyển sắc":"Beige gradient ceramic pot","Chậu gốm":"Ceramic pot","Quả cầu tuyết Noel":"Christmas Snow Globe","Sticker trang trí":"Decorative sticker","Chậu đất nung dáng cao":"Tall terracotta pot","Chậu đất nung":"Terracotta pot","Chậu Pot1":"Pot 1","Chậu gốm kem":"Cream ceramic pot","Bọt khí O₂":"O₂ bubbles","Phân bón":"Fertilizer","Dưỡng chất cây":"Plant nutrients",Xẻng:"Shovel","Di dời cây & chậu":"Move plants & pots","Đá quý":"Gems","Ngọc quý khu vườn":"Garden gems","Vé thời tiết":"Weather Ticket","Tạo mưa & gió":"Create rain & wind","Quà đã nhận.":"Reward already claimed.","Bạn đã dùng hết lượt hôm nay.":"You have used all your spins today.","Bạn đã dùng lượt chơi hôm nay.":"You have already played today.","Ô hoặc lượt chơi không hợp lệ.":"Invalid tile or round.","Sự kiện không hợp lệ.":"Invalid event.","Bạn chưa hoàn thiện đủ kệ vật phẩm.":"You have not filled the shelf yet.","Chưa đạt mốc.":"Milestone not reached yet.","Không tìm thấy quà.":"Gift not found.","Bạn đã điểm danh hôm nay hoặc hoàn thành chuỗi.":"You have already checked in today or completed the streak.","Bạn đã điểm danh hôm nay hoặc hoàn thành đủ 30 ngày tháng này.":"You have already checked in today or completed all 30 days this month.","Không tìm thấy phần thưởng ngày này.":"No reward found for this day.","Cây không nằm trong danh sách thu hoạch.":"This plant is not on the harvest list.","Kệ vật phẩm cho cây này đã đủ số lượng.":"The shelf already has enough of this plant.","Bạn chưa có cây trưởng thành phù hợp trong khu vườn.":"You do not have a matching mature plant in your garden.","Lệnh chưa hỗ trợ.":"Unsupported action.",Thường:"Common","Ít gặp":"Uncommon",Hiếm:"Rare","Sử thi":"Epic","Huyền thoại":"Legendary","Ngày 7 · Đặc biệt":"Day 7 · Special","Ngày {0}":"Day {0}","ĐÃ NHẬN ✓":"CLAIMED ✓","Ngày mới tính theo 00:00 (Asia/Ho_Chi_Minh). Bỏ ngày không mất tiến độ.":"A new day starts at 00:00 (Asia/Ho_Chi_Minh). Missing a day keeps your progress.","Điểm danh thành công!":"Checked in successfully!","NGÀY {0} ✓":"DAY {0} ✓","Hoàn thành 7/7 ngày!":"Completed 7/7 days!","Đã nhận {0}/7 ngày":"Claimed {0}/7 days","Sẵn sàng Ngày {0}/7":"Ready for Day {0}/7","HÔM NAY":"TODAY","Sắp tới":"Upcoming","HOÀN THÀNH CHUỖI 7 NGÀY ✓":"7-DAY STREAK COMPLETE ✓","HẸN BẠN NGÀY MAI ✓":"SEE YOU TOMORROW ✓","ĐIỂM DANH NGÀY {0}":"CHECK IN: DAY {0}","Cắt 1 cây {0} trưởng thành (Lv.3+) trong khu vườn về lại Lv.1 để đặt lên kệ thu hoạch?":"Reset one mature {0} (Lv.3+) in your garden to Lv.1 and place it on the harvest shelf?","Cần thêm {0} cây nữa · Trong vườn hiện có {1} cây trưởng thành.":"{0} more needed · Your garden has {1} mature plants.","Xác nhận thu hoạch cây?":"Confirm plant harvest?","CẮT CÂY VỀ LV.1":"RESET PLANT TO LV.1","Xác nhận thu hoạch":"Confirm harvest","Đã thu hoạch 1 cây {0} lên kệ!":"Harvested one {0} for the shelf!","+1 LÊN KỆ!":"+1 ON THE SHELF!",Huỷ:"Cancel","Kệ vật phẩm thu hoạch":"Harvest shelf","Thu hoạch cây trưởng thành (Lv.3+) trong khu vườn. Cây sau khi cắt sẽ trở về Lv.1 để bạn chăm lại.":"Harvest mature plants (Lv.3+) from your garden. Each harvested plant returns to Lv.1 so you can grow it again.","0 / 0 cây":"0 / 0 plants","Phần thưởng hoàn thành kệ":"Shelf completion rewards","Nhận tất cả phần thưởng":"Claim all rewards","Đã nhận trọn bộ phần thưởng thu hoạch!":"All harvest rewards claimed!","{0} / {1} cây đã đặt lên kệ ({2}%)":"{0} / {1} plants on the shelf ({2}%)","ĐÃ ĐỦ ✓":"COMPLETE ✓","CÒN ×{0}":"NEED ×{0}","Đã hoàn thành ô này":"This slot is complete","Trong vườn: {0} cây Lv.3+":"In garden: {0} Lv.3+ plants","Đã đủ":"Complete","Đặt lên kệ":"Place on shelf","Chưa có cây Lv.3+":"No Lv.3+ plants yet","Đã nhận phần thưởng ✓":"Reward claimed ✓","Hoàn thành kệ ({0}/{1}) để mở khóa":"Fill the shelf ({0}/{1}) to unlock","Bậc Thầy Hệ Sinh Thái":"Ecosystem Master","Nghệ Nhân Terrarium":"Terrarium Artisan","Người Chăm Vườn":"Gardener","Mầm Non Mới Nhú":"New Sprout","Dựa trên Level tài khoản. Đã vượt mốc trước sự kiện vẫn được nhận quà ngay!":"Based on account level. Milestones reached before the event can be claimed right away!","Đạt Level {0}":"Reach Level {0}","Đã nhận quà Level {0}!":"Level {0} reward claimed!","LV.{0} ĐÃ NHẬN!":"LV.{0} CLAIMED!","Level {0} / {1} (Mốc cao nhất)":"Level {0} / {1} (Highest milestone)","Đã nhận phần thưởng cấp độ":"Level reward claimed","Đã nhận":"Claimed","Đã vượt mốc · Nhận ngay!":"Milestone reached · Claim now!","Nhận quà":"Claim gift","Cần thêm {0} Level nữa":"{0} more levels needed","16 ô lá bí ẩn (4×4) · Tìm 1 cặp giống nhau":"16 mysterious leaves (4×4) · Find 1 matching pair","KHỚP CẶP!":"MATCH FOUND!","BẮT ĐẦU LẬT LÁ":"START MATCHING","BẮT ĐẦU LẬT LÁ (MIỄN PHÍ)":"START MATCHING (FREE)","CHƠI TIẾP":"PLAY AGAIN","CHƠI TIẾP ({0} O₂)":"PLAY AGAIN ({0} O₂)","ĐÃ HẾT LƯỢT HÔM NAY":"NO ROUNDS LEFT TODAY","{0} cặp thử · 1 lượt miễn phí/ngày":"{0} pair attempts · 1 free round/day","Hẹn bạn ngày mai":"See you tomorrow","Nhấn Bắt đầu để trải 16 thẻ lá bí ẩn (tối đa 2 cặp / 4 ô).":"Press Start to deal 16 mysterious leaf cards (up to 2 pairs / 4 tiles).","Hết lượt miễn phí · Dùng {0} O₂ để chơi lượt mới.":"Free round used · Spend {0} O₂ for a new round.","Cần {0} O₂ để chơi tiếp (Lv.{1}).":"Need {0} O₂ to play again (Lv.{1}).","Bạn đang có lượt chơi chưa hoàn thành.":"You already have an active round in progress.","Không đủ Oxygen để chơi tiếp (cần {0} O₂).":"Not enough Oxygen to play again ({0} O₂ required).","Tìm thấy cặp quà!":"Gift pair found!","Hết lượt thử":"No attempts left","Tuyệt vời! Bạn đã ghép được cặp {0}.":"Great! You matched a pair of {0}.","Đã dùng hết {0} lần thử cặp (4 ô).":"All {0} pair attempts (4 tiles) used.","Còn {0} cặp thử":"{0} pair attempts left","Chọn thêm 1 lá khác để ghép cặp giống nhau!":"Choose another leaf to find its match!","Chưa khớp! Chọn 1 lá mới để thử cặp tiếp theo.":"No match! Choose a new leaf for your next pair.","Chạm vào 1 lá bất kỳ để lật mở.":"Tap any leaf to flip it.","Ô {0}: {1}":"Tile {0}: {1}","lá trống":"empty leaf","Lật ô {0}":"Flip tile {0}","Lá trống":"Empty leaf","Tháng này":"This month","Tháng {0}/{1}":"Month {0}/{1}","Mỗi tháng làm mới ngẫu nhiên 30 phần thưởng theo độ quý hiếm (Asia/Ho_Chi_Minh). Thành viên VIP tự động nhận ×2 số lượng mỗi ngày.":"30 random rewards refresh each month by rarity (Asia/Ho_Chi_Minh). VIP members automatically receive ×2 quantities each day.","Nâng cấp gói Terrarium VIP (Tháng / Năm) để nhận trọn bộ đặc quyền:":"Upgrade to Terrarium VIP (Monthly / Yearly) for all these benefits:","• Nhân đôi (×2) toàn bộ 30 phần thưởng điểm danh tháng.\n• Mở khóa ngay tất cả Âm nhạc & SFX thiên nhiên không cần trồng cây.\n• Mở khóa toàn bộ Phong cảnh & Hiệu ứng rơi.\n• Tăng +50% Oxygen mỗi lần chăm cây + gói quà chào mừng.":`• Double (×2) all 30 monthly check-in rewards.
+• Unlock all Music & Nature SFX without planting.
+• Unlock all Landscapes & Falling Effects.
+• Earn +50% Oxygen when caring for plants, plus a welcome gift pack.`,"Đặc quyền Terrarium VIP":"Terrarium VIP Benefits","Tắt VIP (Mô phỏng)":"Turn VIP off (Demo)","Bật thử VIP ×2 (Mô phỏng)":"Try VIP ×2 (Demo)","Đã tắt mô phỏng VIP.":"VIP demo turned off.","Đã bật mô phỏng VIP ×2!":"VIP ×2 demo enabled!","Điểm danh 30 ngày thành công!":"Monthly check-in successful!","Ngày 30 · Đại lễ":"Day 30 · Grand reward",Quà:"Gift","VIP ×2 (gốc {0})":"VIP ×2 (base {0})","Mốc đặc biệt":"Special milestone","{0} · 30 ngày ngẫu nhiên":"{0} · 30 random days","Hoàn thành 30/30 ngày!":"Completed 30/30 days!","Đã nhận {0}/30":"Claimed {0}/30","Hôm nay: Ngày {0}/30":"Today: Day {0}/30","👑 TERRARIUM VIP · ĐANG NHÂN ĐÔI (×2) QUÀ ĐIỂM DANH":"👑 TERRARIUM VIP · DOUBLE (×2) CHECK-IN REWARDS ACTIVE","Toàn bộ âm nhạc & hiệu ứng đã mở khóa":"All music & effects unlocked","👑 Nâng cấp VIP để nhận ×2 toàn bộ quà tháng này":"👑 Upgrade to VIP for ×2 all monthly gifts","Chạm để xem đặc quyền & thử VIP ×2 →":"Tap for benefits & try VIP ×2 →","Mở khóa thêm toàn bộ âm thanh & hiệu ứng →":"Unlock all sounds & effects too →","HOÀN THÀNH THÁNG 30/30 NGÀY ✓":"MONTH COMPLETE: 30/30 DAYS ✓","ĐÃ ĐIỂM DANH NGÀY {0}/30 · HẸN NGÀY MAI ✓":"DAY {0}/30 CHECKED IN · SEE YOU TOMORROW ✓","ĐIỂM DANH NGÀY {0}/30{1}":"CHECK IN: DAY {0}/30{1}","Tổng O₂ kiếm được từ việc chăm cây trong sự kiện. Tiêu O₂ không làm giảm tiến độ!":"Total O₂ earned by caring for plants during the event. Spending O₂ keeps your progress!","Đã nhận quà mốc Oxygen!":"Oxygen milestone reward claimed!","ĐÃ NHẬN!":"CLAIMED!","Đã lưu vào kho của bạn":"Saved to your inventory","Đủ điều kiện mở khóa!":"Ready to unlock!","Còn thiếu {0} O₂":"{0} more O₂ needed","Kéo cần quay":"Pull to spin","Nhấn QUAY để thử vận may hôm nay!":"Press SPIN to try your luck today!","Phần thưởng khi trùng 3 ô:":"Rewards for 3 matching symbols:","Phần thưởng có thể trúng:":"Possible rewards:","Còn {0}/1 lượt miễn phí":"{0}/1 free spin left","Hết lượt miễn phí":"No free spins left","Lv.{0} · {1} O₂/lượt":"Lv.{0} · {1} O₂/spin","Oxygen: {0}":"Oxygen: {0}","ĐANG QUAY…":"SPINNING…","QUAY MIỄN PHÍ":"FREE SPIN","QUAY ({0} O₂)":"SPIN ({0} O₂)","THIẾU OXYGEN ({0} O₂)":"NEED {0} O₂","QUAY MAY MẮN":"LUCKY SPIN","ĐÃ HẾT LƯỢT":"NO SPINS LEFT","Chạm nút hoặc kéo cần để quay miễn phí!":"Tap the button or pull the lever for your free spin!","Hết lượt miễn phí · Quay tiếp với {0} O₂":"Free spin used · Spin again for {0} O₂","Cần {0} O₂ để quay tiếp (Lv.{1})":"Need {0} O₂ to spin again (Lv.{1})","Trúng lớn! {0}":"Jackpot! {0}","Suýt trúng rồi! Thử lại lượt tiếp nhé":"So close! Try your next spin","Chưa trúng lần này. Cần {0} O₂ để quay tiếp!":"No win this time. Need {0} O₂ to spin again!","Không đủ Oxygen để quay tiếp (cần {0} O₂).":"Not enough Oxygen to spin again ({0} O₂ required).","Các cuộn đang quay…":"The reels are spinning…","Gần trúng rồi… chờ ô cuối!":"So close… wait for the last reel!","TRÚNG LỚN 777!":"JACKPOT 777!"};Object.assign(ot,{Xong:"Done","Về sảnh":"Back to events","Âm thanh":"Sound","Thể lệ":"Rules","Đồng bộ":"Refresh","Chơi lại bản mô phỏng":"Restart demo","Tạo lại bộ quà tháng":"Regenerate monthly gifts","Mở bản mô phỏng":"Open demo","Terrarium · Trung tâm Sự kiện":"Terrarium · Event Center","Sảnh sự kiện":"Event lobby","Một khu vườn · Tám trải nghiệm":"One garden · Eight experiences","Ghé vườn mỗi ngày.":"Visit your garden every day.","Mở thêm niềm vui.":"Discover more joy.","Bộ 8 mini-game & điểm danh sự kiện dành cho Terrarium Idle. Chọn một sự kiện bên dưới để trải nghiệm ngay.":"Mini-games and check-in events for Terrarium Idle. Choose an event below to start playing.","Thử 777 ngay":"Try 777 now","Tài liệu kịch bản":"Event guide","Thông tin tích hợp app iOS & bản mô phỏng":"iOS integration & demo details","Trang mô phỏng sử dụng bộ máy game HTML/CSS/JS thuần, chạy với Mock Bridge (?demo=1). Khi mở trong WKWebView của app Terrarium, web tự động gọi bridge terrariumEventV2 để đồng bộ trạng thái thật và lấy ảnh sản phẩm từ app.":"The demo uses HTML/CSS/JS with a Mock Bridge (?demo=1). Inside the Terrarium app, it uses terrariumEventV2 to sync live progress and load item artwork.","Terrarium Events · HTML · CSS · JS thuần · Không phụ thuộc ngoài":"Terrarium Events · HTML · CSS · JavaScript · No external dependencies","O₂ TÍCH LUỸ":"O₂ COLLECTED","ĐIỂM DANH NHẬN QUÀ":"CHECK IN & CLAIM","BẮT ĐẦU LẬT LÁ":"START MATCHING","ĐIỂM DANH THÁNG":"MONTHLY CHECK-IN","QUAY MAY MẮN":"LUCKY SPIN"});function Pt({nativeLanguage:a,search:t="",browserLanguage:e="en"}={}){let i=new URLSearchParams(t),n=a||i.get("lang")||i.get("language")||e;return String(n).toLowerCase().split(/[-_]/)[0]==="vi"?"vi":"en"}var rt=Pt({nativeLanguage:globalThis.terrariumLanguage,search:globalThis.location?.search,browserLanguage:globalThis.navigator?.language});function o(a,...t){let e=Array.isArray(a)?a.map((n,h)=>n+(h<t.length?`{${h}}`:"")).join(""):a,i=rt==="en"?ot[e]??e:e;return String(i).replace(/\{(\d+)\}/g,(n,h)=>h<t.length?String(t[h]):n)}function Rt(a){let t=new URL(a,location.href);return t.origin===location.origin&&t.searchParams.set("lang",rt),t.href}function wt(a=document){a.documentElement.lang=rt;for(let t of a.querySelectorAll("[data-i18n]"))t.textContent=o(t.textContent);for(let t of a.querySelectorAll("[aria-label]"))t.setAttribute("aria-label",o(t.getAttribute("aria-label")));for(let t of a.querySelectorAll("a[href]"))t.href=Rt(t.getAttribute("href"))}var j={slot:{campaignId:"slot-2026-12",title:o("Vườn may mắn 777"),subtitle:o("Quay số nhận quà hiếm"),badge:o("1 lượt miễn phí/ngày"),theme:"gold",icon:"🎰",description:o("Ba biểu tượng giống nhau, một món quà bất ngờ."),rule:o("1 lượt quay miễn phí mỗi ngày. Sau khi hết lượt miễn phí, có thể dùng Oxygen để quay tiếp: Lv.1–10 tốn 500 Oxygen/lần; từ Lv.11 trở đi chi phí tăng theo cấp số nhân theo level tài khoản. Ba ô giống nhau sẽ nhận quà; kết quả khác chưa trúng."),rewardIds:["plant30","pot30","oxygen"],rewardQuantities:{plant30:1,pot30:1,oxygen:5e3}},match:{campaignId:"match-2026-12",title:o("Lật lá tìm quà"),subtitle:o("Ghép cặp lá bí ẩn"),badge:o("1 lượt miễn phí/ngày"),theme:"emerald",icon:"🍃",description:o("Chỉ cần tìm được một cặp giống nhau."),rule:o("16 ô (4×4) gồm 4 cặp quà và 8 ô lá trống. Mỗi lượt chơi được mở tối đa 2 cặp (4 ô). Tìm được 1 cặp là kết thúc và nhận đúng quà đó. 1 lượt chơi miễn phí/ngày; hết lượt miễn phí có thể dùng Oxygen để chơi tiếp (Lv.1–10 tốn 500 O₂/lượt, từ Lv.11+ tăng theo cấp số nhân theo level tài khoản)."),rewardIds:["sticker5","pot11","oxygen"],rewardQuantities:{sticker5:1,pot11:1,oxygen:1e3},tilePairs:["sticker5","pot11","oxygen_1000","oxygen_2000"],tileRewards:{sticker5:{rewardId:"sticker5",quantity:1},pot11:{rewardId:"pot11",quantity:1},oxygen_1000:{rewardId:"oxygen",quantity:1e3},oxygen_2000:{rewardId:"oxygen",quantity:2e3}}},oxygen:{campaignId:"oxygen-2026-12",title:o("Hơi thở khu vườn"),subtitle:o("Tích luỹ O₂ mở mốc"),badge:o("4 mốc quà"),theme:"cyan",icon:"🫧",description:o("Thu thập oxygen trong app, mở khóa từng món quà."),rule:o("Tính tổng oxygen kiếm được từ hoạt động chơi trong thời gian sự kiện, không tính số dư và không giảm khi tiêu. Oxygen từ quà sự kiện không cộng lại vào tiến độ."),rewardIds:["fertilizer","pot21","plant21","gemstone"],rewardQuantities:{fertilizer:1,pot21:1,plant21:1,gemstone:500},milestones:[1e4,5e4,1e5,5e5]},level:{campaignId:"level-2026-12",title:o("Nhà vườn trưởng thành"),subtitle:o("Quà thăng cấp tài khoản"),badge:o("3 cấp độ"),theme:"lime",icon:"🌱",description:o("Mỗi bước trưởng thành, thêm một phần thưởng."),rule:o("Tính level tài khoản, không phải level cây. Đã vượt mốc trước sự kiện vẫn được nhận. Mỗi mốc nhận một lần trong sự kiện."),rewardIds:["oxygen","pot20","plant20"],rewardQuantities:{oxygen:3e3,pot20:1,plant20:1},milestones:[5,15,50]},daily:{campaignId:"daily-2026-12",title:o("Bảy ngày xanh"),subtitle:o("Điểm danh tích luỹ"),badge:o("7 ngày quà"),theme:"amber",icon:"🎁",description:o("Ghé vườn mỗi ngày, mang quà về nhà."),rule:o("7 lần điểm danh tích lũy trong sự kiện. Mỗi ngày chỉ nhận 1 lần, bỏ ngày không mất tiến độ. Không được nhận bù nhiều ngày cùng lúc. Ngày tính theo Asia/Ho_Chi_Minh từ backend."),rewardIds:["oxygen","fertilizer","oxygen","pot8","oxygen","fertilizer","plant8"],rewardQuantities:{oxygen:300,fertilizer:1,pot8:1,plant8:1}},monthly:{campaignId:"monthly-2026-12",title:o("30 Ngày Xanh"),subtitle:o("Điểm danh 30 ngày nhận quà ngẫu nhiên"),badge:o("30 ngày/tháng"),theme:"emerald",icon:"🗓️",description:o("Mỗi tháng tạo mới ngẫu nhiên 30 phần thưởng: Oxygen, Đá quý, Vé, Phân bón và Xẻng theo độ quý hiếm."),rule:o("Mỗi tháng (Asia/Ho_Chi_Minh) hệ thống tạo ngẫu nhiên bảng 30 phần thưởng theo độ quý hiếm: Oxygen (Thường), Phân bón (Ít gặp), Xẻng (Hiếm), Đá quý (Sử thi), Vé (Huyền thoại). Sang tháng mới tự động làm mới toàn bộ 30 ngày. Thành viên VIP nhận ×2 số lượng mỗi ngày!"),rewardIds:["oxygen","fertilizer","shovel","gemstone","ticket"],rewardQuantities:{oxygen:300,fertilizer:1,shovel:1,gemstone:10,ticket:1}},sand:{campaignId:"sand-2026-12",title:o("Tranh cát"),subtitle:o("1.000 màn chơi"),badge:o("Giải đố"),theme:"emerald",icon:"⏳",description:o("Đưa hộp màu lên băng chuyền để hút hết tranh cát."),rule:o("Hộp đầu tự chạy. Sau một vòng không hút được cát, hộp tự về khay. Chọn hộp cùng màu với cát ở đáy tranh. Mỗi hộp chỉ hút cát ngay phía trên khi đi qua. Số trên hộp là sức chứa còn lại. Hộp đầy tự rời băng chuyền. Chạm hộp đang chạy để thu về hoặc dùng Xếp lại để đổi chỗ hai hộp trong khay."),rewardIds:["oxygen","gemstone","fertilizer","ticket"]},harvest:{campaignId:"harvest-2026-12",title:o("Thu hoạch khu vườn"),subtitle:o("Cắt cây trưởng thành lên kệ"),badge:o("Kệ thu hoạch"),theme:"emerald",icon:"🌾",description:o("Thu hoạch cây trưởng thành (Lv.3+) trong khu vườn để hoàn thiện kệ vật phẩm và nhận trọn bộ phần thưởng."),rule:o("Mỗi lần đặt 1 cây lên kệ, hệ thống sẽ cắt 1 cây trưởng thành (Lv.3+) cùng loại trong khu vườn của bạn về lại Lv.1. Bạn có thể tiếp tục chăm cây lớn lên để thu hoạch tiếp. Hoàn thiện tất cả ô trên kệ để nhận thưởng!"),rewardIds:["plant20","gemstone","oxygen"],rewardQuantities:{plant20:1,gemstone:50,oxygen:1e3},requirements:[{plantId:"plant10",required:3},{plantId:"plant2",required:2},{plantId:"plant5",required:2}]}},X={plant30:{name:"Lucky Bamboo",subname:o("Cây huyền thoại"),icon:"🎍",localImage:"assets/items/plant20.png",quantity:1,rarity:"legendary"},plant21:{name:"Ficus Elastica",subname:o("Cây hiếm"),icon:"🪴",localImage:"assets/items/plant20.png",quantity:1,rarity:"epic"},plant20:{name:"Prickly Pear Cactus",subname:o("Cây hiếm"),icon:"🌵",localImage:"assets/items/plant20.png",quantity:1,rarity:"legendary"},plant11:{name:"Dracaena trifasciata",subname:o("Lưỡi hổ"),icon:"🪴",localImage:"assets/items/plant2.png",quantity:1,rarity:"rare"},plant10:{name:"Monstera",subname:o("Trầu bà lá xẻ"),icon:"🌿",localImage:"assets/items/plant2.png",quantity:1,rarity:"rare"},plant8:{name:"Schefflera",subname:o("Ngũ gia bì"),icon:"🌿",localImage:"assets/items/plant2.png",quantity:1,rarity:"rare"},plant5:{name:"Calathea",subname:o("Cẩm nhung"),icon:"🌱",localImage:"assets/items/plant2.png",quantity:1,rarity:"uncommon"},plant2:{name:"Aloe Vera",subname:o("Nha đam xanh"),icon:"🪴",localImage:"assets/items/plant2.png",quantity:1,rarity:"rare"},pot30:{name:o("Chậu ống nâu rêu sẫm"),subname:o("Chậu đặc biệt"),icon:"🏺",localImage:"assets/items/pot1.png",quantity:1,rarity:"legendary"},pot21:{name:o("Chậu gốm vân đá xám nâu"),subname:o("Chậu gốm hiếm"),icon:"🏺",localImage:"assets/items/pot1.png",quantity:1,rarity:"epic"},pot20:{name:o("Chậu đất nung viền sọc"),subname:o("Chậu gốm hiếm"),icon:"🏺",localImage:"assets/items/pot1.png",quantity:1,rarity:"rare"},pot11:{name:o("Chậu gốm be chuyển sắc"),subname:o("Chậu gốm"),icon:"🏺",localImage:"assets/items/pot1.png",quantity:1,rarity:"rare"},sticker5:{name:o("Quả cầu tuyết Noel"),subname:o("Sticker trang trí"),icon:"❄️",localImage:null,quantity:1,rarity:"epic"},pot8:{name:o("Chậu đất nung dáng cao"),subname:o("Chậu đất nung"),icon:"🏺",localImage:"assets/items/pot1.png",quantity:1,rarity:"rare"},pot1:{name:o("Chậu Pot1"),subname:o("Chậu gốm kem"),icon:"🏺",localImage:"assets/items/pot1.png",quantity:1,rarity:"rare"},oxygen:{name:"Oxygen",subname:o("Bọt khí O₂"),icon:"🫧",localImage:"assets/items/oxygen.png",quantity:300,rarity:"common"},fertilizer:{name:o("Phân bón"),subname:o("Dưỡng chất cây"),icon:"🌿",localImage:"assets/items/fertilizer.png",quantity:1,rarity:"uncommon"},shovel:{name:o("Xẻng"),subname:o("Di dời cây & chậu"),icon:"⛏️",localImage:"assets/items/shovel.png",quantity:1,rarity:"rare"},gemstone:{name:o("Đá quý"),subname:o("Ngọc quý khu vườn"),icon:"💎",localImage:"assets/items/gemstone.png",quantity:10,rarity:"epic"},ticket:{name:o("Vé thời tiết"),subname:o("Tạo mưa & gió"),icon:"🎫",localImage:"assets/items/ticket.png",quantity:1,rarity:"legendary"}};function st(a){if(!Number.isInteger(a)||a<1||a>I)throw RangeError("Invalid sand level");let t={oxygen:100+50*Math.floor((a-1)/100)};return a%5===0&&(t.gemstone=2),a%10===0&&(t.fertilizer=1),a%50===0&&(t.ticket=1),t}function J(a){return Object.entries(a).map(([t,e])=>X[t].icon+" "+X[t].name+" × "+e).join(" · ")}function Tt(a=globalThis.webkit?.messageHandlers?.sandDev){let t="terrarium.sand.dev.rewards.v1",e={};try{e=a?globalThis.sandDevReceipts||{}:JSON.parse(localStorage.getItem(t))||{}}catch{}function i(){let n={};for(let h of Object.values(e))for(let[r,l]of Object.entries(h))Object.hasOwn(X,r)&&Number.isSafeInteger(l)&&(n[r]=(n[r]||0)+l);return n}return{totals:i,async award(n){let h=st(n);if(e[n])return null;if(a){let r=await a.postMessage({level:n});if(!r?.items||r.level!==n)throw Error("Invalid DEV receipt");return e[n]=r.items,r.granted?r.items:null}e[n]=h;try{localStorage.setItem(t,JSON.stringify(e))}catch{}return h}}}function v(a,t,e){let i=document.createElement(a);return t!=null&&(i.textContent=t),e&&(i.className=e),i}var ht=class{constructor(){this.ctx=null,this.muted=!1}_ensure(){if(this.muted)return null;let t=window.AudioContext||window.webkitAudioContext;return t?(this.ctx||(this.ctx=new t),this.ctx.state==="suspended"&&this.ctx.resume().catch(()=>{}),this.ctx):null}_tone(t,{type:e="sine",start:i=0,duration:n=.12,gain:h=.08,endFreq:r=null}={}){let l=this._ensure();if(!l)return;let s=l.currentTime+i,u=l.createOscillator(),d=l.createGain();u.type=e,u.frequency.setValueAtTime(t,s),r!==null&&u.frequency.exponentialRampToValueAtTime(Math.max(20,r),s+n),d.gain.setValueAtTime(1e-4,s),d.gain.exponentialRampToValueAtTime(h,s+.012),d.gain.exponentialRampToValueAtTime(1e-4,s+n),u.connect(d),d.connect(l.destination),u.start(s),u.stop(s+n+.02)}setMuted(t){return this.muted=!!t,this.onMuteChange?.(),this.muted}toggle(){return this.setMuted(!this.muted)}tap(){this._tone(520,{type:"triangle",duration:.06,gain:.06,endFreq:380})}spinStart(){this._tone(330,{type:"triangle",duration:.08,gain:.07,endFreq:520}),this._tone(440,{type:"sine",start:.05,duration:.1,gain:.05,endFreq:660})}spinTick(){this._tone(680,{type:"triangle",duration:.032,gain:.035,endFreq:420})}reelStop(t=0){let e=[523.25,659.25,783.99],i=e[t%e.length];this._tone(i,{type:"triangle",duration:.14,gain:.09,endFreq:i*.99}),this._tone(i*2,{type:"sine",start:.01,duration:.12,gain:.04})}flip(){this._tone(360,{type:"sine",duration:.09,gain:.06,endFreq:640})}mismatch(){this._tone(260,{type:"triangle",duration:.11,gain:.07,endFreq:210}),this._tone(210,{type:"triangle",start:.1,duration:.14,gain:.06,endFreq:165})}match(){[523.25,659.25,783.99,1046.5].forEach((t,e)=>{this._tone(t,{type:"sine",start:e*.055,duration:.24,gain:.07})})}stamp(){this._tone(190,{type:"triangle",duration:.09,gain:.11,endFreq:95}),this._tone(659.25,{type:"sine",start:.06,duration:.18,gain:.06}),this._tone(880,{type:"sine",start:.12,duration:.22,gain:.06})}claim(){[587.33,739.99,880,1174.66].forEach((t,e)=>{this._tone(t,{type:"triangle",start:e*.06,duration:.24,gain:.07})})}win(){[523.25,659.25,783.99,1046.5,1318.51].forEach((e,i)=>{this._tone(e,{type:"triangle",start:i*.07,duration:.34,gain:.08})})}error(){this._tone(210,{type:"sine",duration:.14,gain:.06,endFreq:160})}},E=new ht;var Lt="terrarium.sand.completed.v2",K=10;function Bt(){let a="terrarium.sand.demo.v1",t=new Set,e=1,i=n=>Number.isInteger(n)&&n>=1&&n<=I;try{let n=globalThis.sandDevReceipts?{current:globalThis.sandDevCurrent,done:Object.keys(globalThis.sandDevReceipts).map(Number)}:JSON.parse(localStorage.getItem(a));i(n?.current)&&(e=n.current),Array.isArray(n?.done)&&n.done.filter(i).forEach(h=>t.add(h))}catch{}return{read:()=>t.size,current:()=>e,canEnter:i,isDone:n=>t.has(n),finish(n){if(i(n)){t.add(n),e=Math.min(n+1,I);try{localStorage.setItem(a,JSON.stringify({current:e,done:[...t]}))}catch{}}}}}function It(a=!1){if(a)return Bt();let t=0;function e(){try{let i=localStorage.getItem(Lt),n=i===null?Number(localStorage.getItem("terrarium.sand.level.v1"))-1:Number(i);Number.isInteger(n)&&n>=0&&n<=I&&(t=Math.max(t,n))}catch{}return t}return{read:e,canEnter:i=>i>=1&&i<=Math.min(I,e()+1),isDone:i=>i<=e(),current:()=>Math.min(I,e()+1),finish(i){if(!(i!==e()+1||i>I)){t=i;try{localStorage.setItem(Lt,String(t))}catch{}}}}}var lt=[[54,354],[151,337],[253,309],[225,242],[120,251],[55,201],[115,146],[231,159],[255,82],[155,49]],Nt=[["#b7e9db","#82c995","#4a9c76","🍄","🌲"],["#b2e7ff","#5ec4cb","#3094ae","🐚","🌴"],["#ffdbaf","#f5b38b","#cd8170","🎈","☁️"],["#ffefad","#c4dc76","#82b15d","🌻","🌿"],["#c6dcff","#87c2ef","#538bca","⛵","🐋"],["#eadfff","#b1bee3","#8896c8","🏔️","❄️"]];function ct(a,t,e,i,n=Math.floor(((e||t.current())-1)/K)){let h=n*K+1,r=t.read(),l=t.current(),[s,u,d,b,g]=Nt[n%Nt.length],M=C=>ct(a,t,e,i,C),x=v("div",null,"sand-map-header"),w=v("button","‹","icon-btn"),H=v("button","›","icon-btn");w.disabled=n===0,H.disabled=h+K>I,w.setAttribute("aria-label",o("Vùng trước")),H.setAttribute("aria-label",o("Vùng sau")),w.onclick=()=>M(n-1),H.onclick=()=>M(n+1);let A=v("select");A.setAttribute("aria-label",o("Chọn vùng"));for(let C=0;C<I/K;C++){let P=v("option",o("Vùng")+" "+(C+1)+" · "+(C*K+1)+"–"+(C+1)*K);P.value=C,A.append(P)}A.value=n,A.onchange=()=>M(Number(A.value)),x.append(w,A,H);let q=v("div",null,"sand-land"),_=lt.map(([C,P],D)=>{if(!D)return"M"+C+" "+P;let[T,O]=lt[D-1],L=(T+C)/2;return"C"+L+" "+O+" "+L+" "+P+" "+C+" "+P}).join(" ");q.innerHTML=`<svg aria-hidden="true" viewBox="0 0 320 400">
+    <rect width="320" height="400" fill="${s}"/>
+    <circle cx="55" cy="54" r="26" fill="#fff4bb"/>
+    <path fill="${d}" d="M0 133L89 39L153 105L210 24L320 139V400H0Z"/>
+    <path fill="#ffffffbc" d="M64 66L89 39L112 63L91 57L82 65ZM188 55L210 24L234 49L208 45Z"/>
+    <path fill="${u}" d="M0 106Q80 82 164 120T320 96V400H0Z"/>
+    <path fill="${d}" opacity=".52" d="M0 278Q55 308 150 278T320 264V400H0Z"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="${_}" stroke="#41321e25" stroke-width="22"/>
+      <path d="${_}" stroke="#ffebbc" stroke-width="16"/>
+      <path d="${_}" stroke="#bd8f56" stroke-dasharray="2 8" stroke-width="3"/>
+    </g>
+    <g font-size="29"><text x="13" y="143">${b}</text><text x="257" y="221">${g}</text>
+    <text x="23" y="291">${g}</text><text x="176" y="392">${b}</text></g>
+  </svg>`,lt.forEach(([C,P],D)=>{let T=h+D,O=t.isDone(T)?"done":T===(e||l)?"current":t.canEnter(T)?"available":"locked",L=v("button",T,"sand-stop "+O);L.style.left=C/320*100+"%",L.style.top=P/400*100+"%",L.disabled=O==="locked",L.setAttribute("aria-label",o("Màn")+" "+T+" · "+o(B[(T-1)%B.length])+" · "+o(O==="done"?"Đã qua":O==="locked"?"Chưa mở":"Đang mở")),L.onclick=()=>{t.canEnter(T)&&i(T)},q.append(L)});let Y=v("button",o("Tiếp tục")+" · "+o("Màn")+" "+(e||l),"btn btn-arcade");Y.onclick=()=>i(e||l);let f=v("span",r+" / "+I+" ✓"),S=v("div",null,"sand-map-header");S.append(f,Y),a.replaceChildren(x,q,S),a.onclick=()=>E.tap()}function _t(a,t){let e=a.sampleRate,i=Math.round(e*F/1e3),n=a.createBuffer(1,i,e),h=n.getChannelData(0),r=0,l=0,s=0,u=1-Math.exp(-2*Math.PI*450/e),d=1-Math.exp(-2*Math.PI*2600/e),b=Math.exp(-1/(e*.002));for(let x=0;x<i;x++){let w=x/i,H=Math.random()*2-1;if(r+=u*(H-r),l+=d*(H-l),t==="belt"){let A=w*24%1;h[x]=.12*Math.sin(2*Math.PI*w*408)+.42*r+Math.exp(-A*32)*(.5*l+.22*Math.sin(A*220))}else t==="intake"?h[x]=(l-r)*(.85+.12*Math.sin(2*Math.PI*w*17)):(s=Math.random()<700/e?Math.random():s*b,h[x]=(.19+s)*(H-l)*.65);h[x]*=Math.min(1,x/128,(i-1-x)/128)}let g=a.createBufferSource(),M=a.createGain();return M.gain.value=0,g.buffer=n,g.loop=!0,g.connect(M),M.connect(a.destination),g.start(),{source:g,volume:M.gain}}function At(){let a,t,e=!1,i=!1;function n(){if(a){for(let{source:l,volume:s}of a)s.setTargetAtTime(0,t.currentTime,.006),l.stop(t.currentTime+.04);a=null}}function h(){if(!e||document.hidden||E.muted||!i)return n();a||(t=E._ensure(),t?.createBufferSource&&(a=["belt","intake","sand"].map(l=>_t(t,l)),a[0].volume.setTargetAtTime(.075,t.currentTime,.08)))}function r(){i=!0,t?.state==="suspended"&&!E.muted&&t.resume().catch(()=>{}),h()}for(let l of["pointerdown","touchend","keydown","click"])document.addEventListener(l,r,{capture:!0,passive:!0});return document.addEventListener("visibilitychange",h),window.addEventListener("pagehide",n),window.addEventListener("pageshow",h),E.onMuteChange=h,{run(l){e=l,h()},motion(l,s){if(!a)return;let u=t.currentTime,d=a[1].volume,b=a[2].volume;l&&(d.setTargetAtTime(.11+.07*Math.min(1,l/32),u,.012),d.setTargetAtTime(0,u+.045,.055)),s&&(b.setTargetAtTime(.06+.09*Math.min(1,s/500),u,.024),b.setTargetAtTime(0,u+.06,.09))}}}var W=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,ut=class{constructor(){this.ambientCanvas=null,this.burstCanvas=null,this.ambientCtx=null,this.burstCtx=null,this.motes=[],this.particles=[],this.rafAmbient=0,this.rafBurst=0,this.initialized=!1}init(){if(this.initialized||typeof document>"u")return;this.initialized=!0;let t=(e,i)=>{let n=document.createElement("canvas");return n.id=e,n.className="fx-canvas",n.style.zIndex=String(i),n.setAttribute("aria-hidden","true"),document.body.appendChild(n),n};this.ambientCanvas=t("fx-ambient",0),this.burstCanvas=t("fx-burst",60),this.ambientCtx=this.ambientCanvas.getContext("2d"),this.burstCtx=this.burstCanvas.getContext("2d"),this._resize(),window.addEventListener("resize",()=>this._resize()),W()||(this._seedMotes(),this._loopAmbient())}_resize(){let t=Math.min(window.devicePixelRatio||1,2),e=window.innerWidth,i=window.innerHeight;for(let n of[this.ambientCanvas,this.burstCanvas]){if(!n)continue;n.width=Math.floor(e*t),n.height=Math.floor(i*t),n.style.width=`${e}px`,n.style.height=`${i}px`,n.getContext("2d").setTransform(t,0,0,t,0,0)}}_seedMotes(){let t=window.innerWidth,e=window.innerHeight,i=Math.min(26,Math.max(12,Math.floor(t*e/28e3)));this.motes=Array.from({length:i},(n,h)=>({x:Math.random()*t,y:Math.random()*e,r:h%3===0?3+Math.random()*4.5:1.4+Math.random()*2.4,vy:-(.16+Math.random()*.32),vx:(Math.random()-.5)*.22,phase:Math.random()*Math.PI*2,bubble:h%3===0,alpha:.16+Math.random()*.34}))}_loopAmbient(){let t=this.ambientCtx;if(!t)return;let e=window.innerWidth,i=window.innerHeight;t.clearRect(0,0,e,i);for(let n of this.motes)if(n.phase+=.02,n.x+=n.vx+Math.sin(n.phase)*.18,n.y+=n.vy,n.y<-16&&(n.y=i+16,n.x=Math.random()*e),n.x<-16&&(n.x=e+16),n.x>e+16&&(n.x=-16),n.bubble)t.beginPath(),t.arc(n.x,n.y,n.r,0,Math.PI*2),t.strokeStyle=`rgba(176, 245, 224, ${n.alpha*.65})`,t.lineWidth=1,t.stroke(),t.beginPath(),t.arc(n.x-n.r*.32,n.y-n.r*.32,n.r*.28,0,Math.PI*2),t.fillStyle=`rgba(255, 255, 255, ${n.alpha*.85})`,t.fill();else{let h=.6+.4*Math.sin(n.phase*1.4);t.beginPath(),t.arc(n.x,n.y,n.r,0,Math.PI*2),t.fillStyle=`rgba(220, 250, 148, ${n.alpha*h})`,t.fill()}this.rafAmbient=requestAnimationFrame(()=>this._loopAmbient())}burst(t,e,{count:i=26,colors:n=["#cbfa8a","#ffdc89","#7ef2c8","#ffffff"],spread:h=7.5}={}){if(!W()){this.init();for(let r=0;r<i;r++){let l=Math.PI*2*r/i+(Math.random()-.5)*.5,s=1.8+Math.random()*h;this.particles.push({x:t,y:e,vx:Math.cos(l)*s,vy:Math.sin(l)*s-2.2,size:3.5+Math.random()*5,rot:Math.random()*Math.PI*2,vrot:(Math.random()-.5)*.24,color:n[r%n.length],life:1,decay:.015+Math.random()*.015,shape:r%4===0?"ring":r%2===0?"petal":"dot"})}this._startBurstLoop()}}burstElement(t,e={}){if(!t)return;let i=t.getBoundingClientRect();this.burst(i.left+i.width/2,i.top+i.height/2,e)}celebrate(){if(W())return;this.init();let t=window.innerWidth,e=window.innerHeight,i=["#cbfa8a","#ffdc89","#67e8c2","#ffb38a","#ffffff"];this.burst(t*.25,e*.38,{count:34,colors:i,spread:9}),this.burst(t*.75,e*.38,{count:34,colors:i,spread:9}),setTimeout(()=>{this.burst(t*.5,e*.26,{count:40,colors:i,spread:10})},180)}_startBurstLoop(){if(this.rafBurst)return;let t=()=>{let e=this.burstCtx;if(!e)return;let i=window.innerWidth,n=window.innerHeight;e.clearRect(0,0,i,n);for(let h=this.particles.length-1;h>=0;h--){let r=this.particles[h];if(r.x+=r.vx,r.y+=r.vy,r.vy+=.16,r.vx*=.985,r.rot+=r.vrot,r.life-=r.decay,r.life<=0){this.particles.splice(h,1);continue}e.save(),e.globalAlpha=Math.max(0,r.life),e.translate(r.x,r.y),e.rotate(r.rot),r.shape==="ring"?(e.beginPath(),e.arc(0,0,r.size*.8,0,Math.PI*2),e.strokeStyle=r.color,e.lineWidth=2,e.stroke()):r.shape==="petal"?(e.fillStyle=r.color,e.beginPath(),e.ellipse(0,0,r.size*.9,r.size*.45,0,0,Math.PI*2),e.fill()):(e.fillStyle=r.color,e.beginPath(),e.arc(0,0,r.size*.55,0,Math.PI*2),e.fill()),e.restore()}this.particles.length>0?this.rafBurst=requestAnimationFrame(t):(e.clearRect(0,0,i,n),this.rafBurst=0)};this.rafBurst=requestAnimationFrame(t)}floatText(t,e,i="gold"){if(!t||W())return;let n=t.getBoundingClientRect(),h=document.createElement("div");h.className=`fx-float fx-float-${i}`,h.textContent=e,h.style.left=`${n.left+n.width/2}px`,h.style.top=`${n.top+8}px`,document.body.appendChild(h),h.addEventListener("animationend",()=>h.remove(),{once:!0})}flyToWallet(t,e,i,n="🎁"){if(!t||!e||W())return;let h=t.getBoundingClientRect(),r=e.getBoundingClientRect();if(!h.width||!r.width)return;let l=document.createElement("div");if(l.className="fx-flyer",i){let M=document.createElement("img");M.src=i,M.alt="",l.appendChild(M)}else l.textContent=n;let s=h.left+h.width/2,u=h.top+h.height/2,d=r.left+r.width/2,b=r.top+r.height/2;l.style.left=`${s}px`,l.style.top=`${u}px`,document.body.appendChild(l);let g=l.animate([{transform:"translate(-50%, -50%) scale(1.1)",opacity:1},{transform:`translate(${(d-s)*.45-24}px, ${(b-u)*.45-64}px) scale(1.25)`,opacity:1,offset:.45},{transform:`translate(${d-s}px, ${b-u}px) scale(0.35)`,opacity:.1}],{duration:640,easing:"cubic-bezier(.22, .85, .36, 1)"});g.onfinish=()=>{l.remove(),e.classList.remove("is-pop"),e.offsetWidth,e.classList.add("is-pop")}}},Z=new ut;var St=["Xanh biển","Vàng","Kem","Nâu","Đỏ","Xanh lá","Tím","Lam đậm","Hồng","Cam"],Ht=1e3/60;function qt({root:a,isDemo:t=!1}){let e=At(),i=It(t),n=t?Tt():null,h=v("div",null,"sand-prize");h.setAttribute("role","status");async function r(){_.disabled=u.disabled=!0,h.textContent=o("Đang đồng bộ…");try{let c=await n.award(f.level);i.finish(f.level),h.textContent=c?"🎁 DEV · "+J(c):o("Quà đã nhận."),_.disabled=u.disabled=!1}catch{let c=v("button",o("Thử nhận lại"),"btn btn-ghost btn-sm");c.onclick=r,h.replaceChildren(c)}}let l=v("section",null,"sand-map");l.setAttribute("aria-label",o("Bản đồ"));let s=v("div"),u=v("button",o("Bản đồ"),"btn btn-ghost btn-sm sand-map-open");u.onclick=at;let d=new Map,b=v("canvas");b.width=648,b.height=504;let g=v("strong",null,"sand-caption"),M=b.getContext("2d"),x=v("div",null,"sand-belt"),w=v("div",null,"sand-tray"),H=v("div",null,"sand-hud"),A=v("strong"),q=v("progress");q.max=36288;let _=v("button",null,"btn btn-ghost btn-sm"),Y=v("div",null,"sand-hint");Y.setAttribute("role","status"),H.append(A,q,_);let f,S,C,P,D,T,O,L,mt=new Int8Array(36288).fill(-2);function dt(){f.columns.forEach((c,m)=>c.forEach((y,p)=>{let k=m*168+p;if(mt[k]===y)return;mt[k]=y;let N=p*3;if(y<0){M.clearRect(m*3,N,3,3);return}M.fillStyle=U[y],M.fillRect(m*3,N,3,3);let V=(m*31+p*17+m*p*7)%13;M.fillStyle=V<6?"rgba(0,0,0,.16)":"rgba(255,255,255,.32)",M.fillRect(m*3+V%2,N+V%3,2,1)}))}function Q(){q.value=q.max-f.remaining,A.textContent=q.value+" / "+q.max,_.textContent=o(f.remaining?O?"Xong":"Xếp lại":f.level===I?"Bản đồ":"Màn tiếp"),Y.textContent=o(f.remaining?O?"Chọn hai hộp để đổi chỗ.":S.size?"Chạm hộp đang chạy để thu về.":"Chọn màu đang lộ ở đáy tranh.":f.level===I?"Hoàn thành 1.000 màn!":"Đã hút hết cát!"),w.replaceChildren(),f.tray.forEach((c,m)=>{let y=v("div");if(d.has(c))y.classList.add("sand-target");else if(c.left){if(!S.has(c)){let p=pt(c);p.dataset.color=c.color,p.disabled=!O&&S.size>=f.slots,p.classList.toggle("chosen",L===m),p.onclick=()=>{if(E.tap(),O)if(L==null)L=m;else{let k=f.tray;[k[m],k[L]]=[k[L],k[m]],L=null}else ft(c);Q()},y.append(p)}}else{let p=v("span","✓","sand-bin sand-full");p.style.setProperty("--paint",U[c.color]),y.append(p)}w.append(y)}),gt()}function gt(){let c=new Set(f.columns.map(m=>m.at(-1)));for(let m of w.querySelectorAll("button"))m.classList.toggle("ready",c.has(Number(m.dataset.color)))}function pt(c){let m=v("button",c.left,"sand-bin");return m.style.setProperty("--paint",U[c.color]),m.setAttribute("aria-label",o(St[c.color])+" "+c.left),m}function ft(c){let m=pt(c);m.setAttribute("aria-label",o("Thu về")+" · "+o(St[c.color])),m.onclick=()=>{E.tap(),nt(c)};let y=new Set([...S.values()].map(k=>k.slot)),p=0;for(;y.has(p);)p++;S.set(c,{button:m,slot:p,lastHit:T}),m.style.left="0",yt(m,p),x.append(m),C==null&&(P=performance.now(),C=requestAnimationFrame(et))}function nt(c){if(!S.has(c))return;let{button:m}=S.get(c),y=m.getBoundingClientRect(),p=w.children[f.tray.indexOf(c)].getBoundingClientRect(),k=a.getBoundingClientRect();if(S.delete(c),m.remove(),m.animate&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){let N=v("span",c.left||"✓","sand-bin sand-return");N.setAttribute("aria-hidden","true"),N.style.setProperty("--paint",U[c.color]),Object.assign(N.style,{left:p.left-k.left-a.clientLeft+"px",top:p.top-k.top-a.clientTop+"px",width:p.width+"px",height:p.height+"px"}),a.append(N);let V=y.left-p.left,z=y.top-p.top,G=N.animate([{transform:"translate("+V+"px,"+z+"px) scale("+y.width/p.width+","+y.height/p.height+")"},{transform:"translate("+V*.55+"px,"+(z*.55-26)+"px) scale(1.08)",offset:.42},{transform:"translateY(2px) scale(.94)",offset:.87},{transform:"none"}],{duration:420,easing:"cubic-bezier(.28,.05,.22,1)"});d.set(c,{animation:G,flight:N}),G.onfinish=G.oncancel=()=>{d.delete(c)&&(N.remove(),Q())}}Q(),f.remaining||(n?r():i.finish(f.level),x.style.animationPlayState="paused",e.run(!1),E.claim(),Z.celebrate())}function yt(c,m){let y=it(D,m,f.slots);c.style.transform="translate3d("+(y/216*100/.15-50)+"%,0,0)"}function et(c){D+=Math.max(0,Math.min(100,c-P)),P=c;let m=f.remaining,y=0,p=!1;for(;T+Ht<=D;){T+=Ht,f.moving&&(y+=Ct(f),p=!0);for(let[k,N]of S){let V=Math.floor(it(T,N.slot,f.slots)),z=Mt(f,k,V);if(z<0){T-N.lastHit>=F&&nt(k);continue}p=!0,N.lastHit=T,N.button.textContent=k.left;let G=v("i");G.style.cssText="left:"+(z+.5)/216*100+"%;background:currentColor;color:"+U[k.color],G.style.setProperty("--drift",(V-z+8)/216*100+"cqw"),x.append(G),setTimeout(()=>G.remove(),150),k.left||nt(k)}}for(let{button:k,slot:N}of S.values())yt(k,N);p&&(e.motion(m-f.remaining,y),dt(),gt(),q.value=q.max-f.remaining,A.textContent=q.value+" / "+q.max),C=S.size||f.moving?requestAnimationFrame(et):null}function at(){cancelAnimationFrame(C),C=null,e.run(!1);for(let{animation:y}of d.values())y.pause();a.classList.add("sand-mapping"),l.hidden=!1;let c=document.getElementById("subtitle");c&&(c.textContent=o("Bản đồ"));let m=f?.remaining?f.level:null;if(l.replaceChildren(s),ct(s,i,m,y=>{if(a.classList.remove("sand-mapping"),l.hidden=!0,m!==y)return vt(y);c&&(c.textContent=o(B[(y-1)%B.length]));for(let{animation:p}of d.values())p.play();e.run(!0),P=performance.now(),(S.size||f.moving)&&(C=requestAnimationFrame(et))}),n){let y=v("div",o("Kho DEV")+" · "+(J(n.totals())||"—"),"sand-prize");l.prepend(y)}}function vt(c){for(let{animation:p,flight:k}of d.values())p.cancel(),k.remove();d.clear(),cancelAnimationFrame(C),C=L=null,O=!1,D=T=0,S=new Map,f=xt(c),n&&(h.textContent="🎁 DEV · "+J(st(c)));let m=o(B[(c-1)%B.length]);b.setAttribute("aria-label",m);let y=document.getElementById("subtitle");y&&(y.textContent=m),g.textContent=o("Màn")+" "+c+" / "+I+" · "+f.slots+" "+o("vị trí"),g.prepend(u),x.style.setProperty("--lap",F+"ms"),x.replaceChildren(),x.style.animationPlayState="running",e.run(!0),dt(),ft(f.tray.find(p=>p.color===f.columns[0].at(-1))),Q()}return _.onclick=()=>{if(E.tap(),!f.remaining)return f.level===I?at():vt(f.level+1);O=!O,L=null,Q()},{update(){a.contains(b)||(a.replaceChildren(g,H,b,x,Y,w,l),n&&a.insertBefore(h,w),at())}}}var R=a=>document.getElementById(a);wt();R("modeBadge").textContent=globalThis.sandDevReceipts?"DEV":o("MÔ PHỎNG");R("title").textContent=j.sand.title;R("subtitle").textContent=j.sand.subtitle;(location.protocol==="file:"||globalThis.sandDevReceipts)&&R("backBtn").remove();for(let a of["refresh","demoLink","wallet","rewards"])R(a).remove();R("demoReplay").hidden=!1;R("demoReplay").onclick=()=>location.reload();R("rulesBtn").onclick=()=>alert(j.sand.rule);R("soundBtn").onclick=()=>{R("soundBtn").textContent=E.toggle()?"🔇":"🔊"};qt({root:R("play"),isDemo:!0}).update();Z.init();})();
+</script>
+</body>
+</html>

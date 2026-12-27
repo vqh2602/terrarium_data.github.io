@@ -9,7 +9,8 @@ Không cần npm install. HTML/CSS/JS thuần, không có dependency ngoài.
 CẤU TRÚC
 index.html: danh mục bản demo
 KICH_BAN.html: kịch bản để duyệt
-6 URL độc lập: events/slot.html, match.html, oxygen.html, level.html, daily.html, monthly.html
+8 URL trong events/: slot.html, match.html, oxygen.html, level.html, daily.html, monthly.html, harvest.html, sand.html
+sand.html là trang DEV độc lập, không gọi terrariumEventV2.
 shared/config.js: sản phẩm, luật và các ngưỡng MẪU để hiển thị
 shared/monthlyRewards.js: bộ tạo ngẫu nhiên 30 phần thưởng tháng theo độ quý hiếm cho demo/UI
 shared/app.js: UI chung
@@ -42,7 +43,7 @@ Request luôn là {version:2, action, payload:{eventId,campaignId,...}}.
 eventId xác định loại sự kiện; campaignId phân biệt chiến dịch theo đợt.
 shared/config.js khai báo campaignId riêng cho từng sự kiện: slot-2026-12,
 match-2026-12, oxygen-2026-12, level-2026-12, daily-2026-12,
-monthly-2026-12, harvest-2026-12. shared/bridge.js tự thêm vào mọi request.
+monthly-2026-12, harvest-2026-12, sand-2026-12. shared/bridge.js tự thêm vào mọi request.
 Backend cần xác minh campaignId thuộc eventId và dùng campaignId trong khóa
 transaction/claim để tiến độ và lượt nhận không bị trùng giữa các đợt.
 Đây là giao thức mới; KHÔNG tương thích trực tiếp TerrariumBridge.callHandler hiện tại.
@@ -112,3 +113,9 @@ KIỂM TRA NGHIỆM THU TÍCH HỢP
 2 thiết bị cùng nhận mốc; spam tap; retry cùng requestId sau timeout;
 reload giữ kết quả và round; nhận trùng bị chặn; tiêu oxygen không giảm tiến độ;
 qua 00:00 theo timezone backend; hết hạn; tài khoản đã có cây/chậu; mất mạng giữa claim.
+Tranh cát DEV
+- Trang duy nhất events/sand.html dùng cho file offline, demo web và iOS Debug. Chạy npm run build:sand sau khi sửa JS/CSS, dùng esbuild 0.28.2.
+- App lấy link từ event_terrarium.json, campaignId sand-2026-12. Chỉ Debug cho phép mở sand. Không đóng gói thêm HTML trong app.
+- Trình duyệt demo và offline sử dụng kho thử riêng. Debug iOS nạp HTTPS từ feed, truyền sandDevCurrent/sandDevReceipts và chỉ nhận {level} qua sandDev. Swift tính quà, trả {level, granted, items}. Mỗi tài khoản trên máy lưu một biên nhận mỗi màn trong UserDefaults dev.sand.v1.<uid>.
+- Lần đầu qua màn L nhận 100 + 50 * floor((L-1)/100) Oxy. Cộng dồn 2 đá quý mỗi 5, 1 phân bón mỗi 10 và 1 vé thời tiết mỗi 50 màn.
+- DEV không ghi garden/Firestore, feed công khai có mục sand chỉ app Debug hỗ trợ. Đây là cơ chế thử giao diện, không xác thực gameplay để phát hành quà thật.

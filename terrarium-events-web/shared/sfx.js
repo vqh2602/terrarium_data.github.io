@@ -38,6 +38,7 @@ class SoundEngine {
 
   setMuted(value) {
     this.muted = Boolean(value);
+    this.onMuteChange?.();
     return this.muted;
   }
 

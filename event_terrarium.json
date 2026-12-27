@@ -146,6 +146,28 @@
             "create": "2026-11-26",
             "version": "2.0.1",
             "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/match.html"
+        },
+        {
+            "eventdata": [
+                {
+                    "local": "en",
+                    "title": "Sand Art · DEV",
+                    "description": "Explore 1,000 levels. First clears earn test rewards in your DEV inventory.",
+                    "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png"
+                },
+                {
+                    "local": "vi",
+                    "title": "Tranh cát · DEV",
+                    "description": "Chinh phục 1.000 màn. Nhận quà thử vào kho DEV khi vượt mỗi màn lần đầu.",
+                    "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png"
+                }
+            ],
+            "start": "2026-12-27",
+            "end": "2027-12-31",
+            "create": "2026-12-27",
+            "version": "",
+            "campaignId": "sand-2026-12",
+            "link": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/events/sand.html"
         }
     ]
 }

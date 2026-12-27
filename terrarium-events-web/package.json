@@ -2,7 +2,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:sand": "node buildSandPreview.js",
     "start": "node serve.js",
     "test": "node --test shared/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }
