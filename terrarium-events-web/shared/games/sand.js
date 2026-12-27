@@ -248,7 +248,19 @@ export function createSandGame({root, isDemo = false, account}) {
     const subtitle = document.getElementById('subtitle');
     if (subtitle) subtitle.textContent = tr('Bản đồ');
     const playing = board?.remaining ? board.level : null;
-    map.replaceChildren(region);
+    const claimed = isDemo ? campaign.isDone(100) : campaign.stickerClaimed();
+    const milestone = el('div',null,'sand-prize');
+    const status = claimed ? '✓ '+tr('Quà đã nhận.') : campaign.isDone(100)
+      ? tr('Cập nhật ứng dụng để nhận quà.') : tr('Vượt màn 100 nhận sticker miễn phí');
+    milestone.textContent = '🎐 '+tr('Chuông gió cá sứ')+' · '+status;
+    if (!claimed && !isDemo && !campaign.isDone(100)) {
+      const bar = document.createElement('progress');
+      bar.max = 100;
+      bar.value = campaign.read();
+      bar.setAttribute('aria-label',tr('Chuông gió cá sứ'));
+      milestone.append(el('br'),bar,' '+bar.value+'/100');
+    }
+    map.replaceChildren(milestone,region);
     renderMap(region,campaign,playing,level => {
       root.classList.remove('sand-mapping');
       map.hidden = true;
