@@ -1,6 +1,44 @@
 {
   "data": [
     {
+      "id": "mail-2026-12-sand-art",
+      "category": "event",
+      "date": "2026-12-27",
+      "sender": "Ban quản trị Terrarium",
+      "pinned": true,
+      "minVersion": "2.0.2",
+      "action": {
+        "type": "route",
+        "target": "events"
+      },
+      "content": [
+        {
+          "local": "vi",
+          "title": "Tranh cát đã có mặt trong vườn!",
+          "summary": "Từ phiên bản 2.0.2, bạn có thể chơi Tranh cát và nhận Oxy khi lần đầu vượt mỗi màn.",
+          "body": "Vào Góc vườn → Sự kiện → Tranh cát để bắt đầu. Chọn hộp màu đưa lên băng chuyền để hút cát cùng màu. Khi cát phía trên rơi xuống, hãy quan sát lớp cát mới để chọn hộp tiếp theo!",
+          "highlights": [
+            "Thu hết cát để vượt màn.",
+            "Chinh phục các mốc đặc biệt để nhận thêm quà."
+          ],
+          "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png?v=2",
+          "actionLabel": "Mở Sự kiện →"
+        },
+        {
+          "local": "en",
+          "title": "Sand Art has arrived in the garden!",
+          "summary": "Starting with version 2.0.2, play Sand Art and earn Oxygen the first time you clear each level.",
+          "body": "Open Garden Corner → Events → Sand Art to begin. Pick a box to send it along the conveyor and collect sand of the same color. Watch which colors fall into place before choosing your next box!",
+          "highlights": [
+            "Collect all the sand to clear the level.",
+            "Reach special milestones for extra rewards."
+          ],
+          "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png?v=2",
+          "actionLabel": "Open Events →"
+        }
+      ]
+    },
+    {
       "id": "mail-2026-12-winter-event",
       "category": "event",
       "date": "2026-12-01",
