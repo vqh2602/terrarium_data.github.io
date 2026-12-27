@@ -8,11 +8,12 @@ export function sandRewards(level) {
   if (level%10===0) items.fertilizer = 1;
   if (level%50===0) items.ticket = 1;
   if (level===100) items.sticker7 = 1;
+  if (level===500) items.animal4 = 1;
   return items;
 }
 
 export function rewardText(items) {
-  return Object.entries(items).map(([id,n])=>catalog[id].icon+' '+catalog[id].name+' × '+n).join(' · ');
+  return Object.entries(items).map(([id,n])=>catalog[id] ? catalog[id].icon+' '+catalog[id].name+' × '+n : id+' × '+n).join(' · ');
 }
 
 // Preview balances are derived from unique receipts, never credited to a real garden.

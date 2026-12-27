@@ -11,6 +11,8 @@ const en = {
   'Hải đăng': 'Lighthouse', 'Khinh khí cầu': 'Hot air balloon',
   'Hoa mặt trời': 'Sunflower', 'Thuyền buồm': 'Sailboat', 'Đỉnh tuyết': 'Snowy peaks',
   'Tím': 'Purple', 'Lam đậm': 'Deep blue', 'Hồng': 'Pink', 'Cam': 'Orange',
+  'Nhà bướm': 'Butterfly House',
+  'Hoàn thành màn 500': 'Clear level 500',
   'Tranh cát': 'Sand Art',
   'Ngôi nhà nấm': 'Mushroom Cottage',
   'Giải đố': 'Puzzle',

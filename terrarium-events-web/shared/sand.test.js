@@ -124,6 +124,10 @@ test('DEV rewards: milestone stacking, replay and native retries', async () => {
   assert.equal(wallet.totals().oxygen,650);
   assert.deepEqual(sandRewards(100),{oxygen:100,gemstone:2,fertilizer:1,ticket:1,sticker7:1});
   assert.equal(sandRewards(200).sticker7,undefined);
+  assert.equal(sandRewards(499).animal4,undefined);
+  assert.deepEqual(await wallet.award(500),{oxygen:300,gemstone:2,fertilizer:1,ticket:1,animal4:1});
+  assert.equal(await wallet.award(500),null);
+  assert.equal(wallet.totals().animal4,1);
   assert.throws(()=>sandRewards(1001));
   let calls=0;
   const native=devWallet({postMessage:async ({level})=>{

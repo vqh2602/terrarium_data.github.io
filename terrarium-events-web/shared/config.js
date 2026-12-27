@@ -107,7 +107,7 @@ export const events = {
     icon: '⏳',
     description: tr('Đưa hộp màu lên băng chuyền để hút hết tranh cát.'),
     rule: tr('Hộp đầu tự chạy. Sau một vòng không hút được cát, hộp tự về khay. Chọn hộp cùng màu với cát ở đáy tranh. Mỗi hộp chỉ hút cát ngay phía trên khi đi qua. Số trên hộp là sức chứa còn lại. Hộp đầy tự rời băng chuyền. Chạm hộp đang chạy để thu về hoặc dùng Xếp lại để đổi chỗ hai hộp trong khay.'),
-    rewardIds: ['oxygen','gemstone','fertilizer','ticket','sticker7']
+    rewardIds: ['oxygen','gemstone','fertilizer','ticket','sticker7','animal4']
   },
   harvest: {
     campaignId: 'harvest-2026-12',
@@ -129,6 +129,14 @@ export const events = {
 };
 
 export const catalog = {
+  animal4: {
+    name: tr('Nhà bướm'),
+    subname: tr('Hoàn thành màn 500'),
+    icon: '🦋',
+    localImage: null,
+    quantity: 1,
+    rarity: 'legendary'
+  },
   plant30: {
     name: 'Lucky Bamboo',
     subname: tr('Cây huyền thoại'),
