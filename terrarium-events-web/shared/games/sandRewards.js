@@ -7,6 +7,7 @@ export function sandRewards(level) {
   if (level%5===0) items.gemstone = 2;
   if (level%10===0) items.fertilizer = 1;
   if (level%50===0) items.ticket = 1;
+  if (level===100) items.sticker7 = 1;
   return items;
 }
 
@@ -58,7 +59,9 @@ export async function connectSand(bridge, campaignId) {
   const initial = await send('getContext');
   if (initial?.campaignId!==campaignId || !valid(initial.sandCompleted)) throw Error('Missing sand progress');
   let completed = initial.sandCompleted;
+  let claimed = initial.sandSticker7Claimed === true;
   const campaign = {
+    stickerClaimed:()=>claimed,
     read:()=>completed,
     current:()=>Math.min(maxLevel,completed+1),
     canEnter:n=>valid(n) && n>0 && n<=completed+1,
@@ -74,6 +77,7 @@ export async function connectSand(bridge, campaignId) {
       throw Error('Unconfirmed completion');
     }
     completed = result.sandCompleted;
+    claimed ||= result.sandSticker7Claimed === true || !!result.sandItems?.sticker7;
     return result.sandGranted ? result.sandItems : null;
   }};
 }
