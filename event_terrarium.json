@@ -152,13 +152,13 @@
                 {
                     "local": "en",
                     "title": "Sand Art",
-                    "description": "Clear 1,000 sand paintings. Earn Oxygen and milestone rewards on your first clear of each level.",
+                    "description": "Clear level 100 for a free Porcelain Fish Wind Chime sticker! Earn Oxygen on your first clear of each of the 1,000 levels.",
                     "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png?v=2"
                 },
                 {
                     "local": "vi",
                     "title": "Tranh cát",
-                    "description": "Chinh phục 1.000 bức tranh cát. Nhận Oxy khi lần đầu vượt mỗi màn và quà thêm ở các mốc đặc biệt.",
+                    "description": "Vượt màn 100 để nhận miễn phí sticker Chuông gió cá sứ! Chinh phục 1.000 màn và nhận Oxy mỗi lần vượt màn lần đầu.",
                     "image": "https://vqh2602.github.io/terrarium_data.github.io/terrarium-events-web/assets/sand.png?v=2"
                 }
             ],
